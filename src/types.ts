@@ -51,6 +51,17 @@ export interface SessionHistory {
   exercises: { id?: string; name: string; choice?: string; note: string; sets: SetLog[] }[]
 }
 
+export const GOALS = ['strength', 'muscle', 'fat-loss', 'general'] as const
+export const LEVELS = ['beginner', 'intermediate', 'advanced'] as const
+export type Goal = (typeof GOALS)[number]
+export type Level = (typeof LEVELS)[number]
+
+/** What a program is built for. It belongs to the program and changes only when the program does. */
+export interface Profile {
+  goal: Goal
+  level: Level
+}
+
 export interface AppState {
   version: 1
   /** this week's entries, by exercise id */

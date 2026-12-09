@@ -1,4 +1,7 @@
-import type { Exercise, WorkoutBlock, WorkoutDay } from './types'
+import type { Exercise, Profile, WorkoutBlock, WorkoutDay } from './types'
+
+/** This program is built for building muscle at an advanced level. */
+export const PROGRAM_PROFILE: Profile = { goal: 'muscle', level: 'advanced' }
 
 const ex = (id: string, name: string, sets: number, target: string, weighted = true): Exercise => ({
   id, name, sets, target, weighted,

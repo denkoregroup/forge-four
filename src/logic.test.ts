@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { completeSession, deleteSession, editSession, emptyState, parseBackup, isCollapsed, rollOver, setReps, startNewWeek, toggleSet } from './logic'
+import { GOALS, LEVELS } from './types'
+import { completeSession, deleteSession, editSession, emptyState, isCollapsed, parseBackup, rollOver, setReps, startNewWeek, toggleSet } from './logic'
 import { nudge, repPicks, weightPicks } from './picks'
-import { PROGRAM, dayForDate } from './program'
+import { PROGRAM, PROGRAM_PROFILE, dayForDate } from './program'
 import { intervalPlan, position } from './timer'
 
 describe('program', () => {
@@ -9,6 +10,10 @@ describe('program', () => {
     expect(dayForDate(new Date(2026, 11, 8)).id).toBe('d1') // Tue
     expect(dayForDate(new Date(2026, 11, 7)).id).toBe('d1') // Mon
     expect(dayForDate(new Date(2026, 11, 13)).id).toBe('d4') // Sun
+  })
+  it('says what the program is built for', () => {
+    expect(GOALS).toContain(PROGRAM_PROFILE.goal)
+    expect(LEVELS).toContain(PROGRAM_PROFILE.level)
   })
 })
 
