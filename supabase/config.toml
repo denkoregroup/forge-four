@@ -1,0 +1,8 @@
+project_id = "forge-four"
+
+[db]
+major_version = 17
+
+[auth]
+# Invite-only: accounts are created by an invite, never by public signup.
+enable_signup = false
