@@ -21,10 +21,10 @@ Four-day program with cool-downs, set logging, rest and round timers, history, n
 
 1. [Put the app in its repo (#1)](https://github.com/denkoregroup/forge-four/issues/1)
 2. [Deploy to a permanent address (#2)](https://github.com/denkoregroup/forge-four/issues/2)
-3. [Install on the phone and work offline (#3)](https://github.com/denkoregroup/forge-four/issues/3)
-4. [Check timers on the real phone (#4)](https://github.com/denkoregroup/forge-four/issues/4)
-5. [Fix logging gaps (#5)](https://github.com/denkoregroup/forge-four/issues/5)
-6. [Improve the look and feel (#6)](https://github.com/denkoregroup/forge-four/issues/6)
+3. [Fix logging gaps (#5)](https://github.com/denkoregroup/forge-four/issues/5)
+4. [Improve the look and feel (#6)](https://github.com/denkoregroup/forge-four/issues/6)
+5. [Install on the phone and work offline (#3)](https://github.com/denkoregroup/forge-four/issues/3)
+6. [Check timers on the real phone (#4)](https://github.com/denkoregroup/forge-four/issues/4)
 7. [Sync to the cloud (#7)](https://github.com/denkoregroup/forge-four/issues/7)
 
 ## Backlog
