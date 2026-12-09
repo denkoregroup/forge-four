@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { History as HistoryIcon, X } from 'lucide-react'
+import { History as HistoryIcon, TrendingUp, X } from 'lucide-react'
 import ExerciseCard from './ExerciseCard'
 import History from './History'
+import Progress from './Progress'
 import TimerBar from './TimerBar'
 import { completeSession, logFor, startNewWeek } from './logic'
 import { PROGRAM, PROGRAM_PROFILE, dayForDate } from './program'
@@ -11,7 +12,7 @@ import { useStore } from './useStore'
 export default function App() {
   const { state, update, error } = useStore()
   const [dayId, setDayId] = useState(() => dayForDate(new Date()).id)
-  const [view, setView] = useState<'workout' | 'history'>('workout')
+  const [view, setView] = useState<'workout' | 'history' | 'progress'>('workout')
   const [confirmWeek, setConfirmWeek] = useState(false)
   const [toast, setToast] = useState('')
   const day = PROGRAM.find((d) => d.id === dayId)!
@@ -40,9 +41,16 @@ export default function App() {
       <header className="sticky top-0 z-10 -mx-3 bg-bg/95 px-3 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur">
         <div className="mb-2 flex items-center justify-between">
           <h1 className="text-xl font-black tracking-tight">Forge <span className="text-cyan">Four</span></h1>
-          <button className="flex min-h-11 items-center gap-1 rounded-xl border border-line px-3 text-sm" onClick={() => setView(view === 'history' ? 'workout' : 'history')}>
-            {view === 'history' ? <><X size={16} />Close</> : <><HistoryIcon size={16} />History</>}
-          </button>
+          <div className="flex gap-2">
+            {view === 'workout' ? (
+              <>
+                <button className="flex min-h-11 items-center gap-1 rounded-xl border border-line px-3 text-sm" onClick={() => setView('progress')}><TrendingUp size={16} />Progress</button>
+                <button className="flex min-h-11 items-center gap-1 rounded-xl border border-line px-3 text-sm" onClick={() => setView('history')}><HistoryIcon size={16} />History</button>
+              </>
+            ) : (
+              <button className="flex min-h-11 items-center gap-1 rounded-xl border border-line px-3 text-sm" onClick={() => setView('workout')}><X size={16} />Close</button>
+            )}
+          </div>
         </div>
         {view === 'workout' && (
           <nav className="grid grid-cols-4 gap-2">
@@ -69,6 +77,8 @@ export default function App() {
 
       {view === 'history' ? (
         <History state={state} update={update} />
+      ) : view === 'progress' ? (
+        <Progress state={state} />
       ) : (
         <main className="space-y-3">
           <h2 className="pt-1 text-lg font-bold">{day.name}</h2>
