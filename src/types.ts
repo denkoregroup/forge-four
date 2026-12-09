@@ -51,6 +51,17 @@ export interface SessionHistory {
   exercises: { id?: string; name: string; choice?: string; note: string; sets: SetLog[] }[]
 }
 
+export const GOALS = ['strength', 'muscle', 'fat-loss', 'general'] as const
+export const LEVELS = ['beginner', 'intermediate', 'advanced'] as const
+export type Goal = (typeof GOALS)[number]
+export type Level = (typeof LEVELS)[number]
+
+/** What the person is training for. Either part can be unset. */
+export interface Profile {
+  goal?: Goal
+  level?: Level
+}
+
 export interface AppState {
   version: 1
   /** this week's entries, by exercise id */
@@ -58,4 +69,6 @@ export interface AppState {
   /** last logged values, shown as placeholders */
   baseline: Record<string, SetLog[]>
   history: SessionHistory[]
+  /** absent in backups made before goals existed */
+  profile?: Profile
 }

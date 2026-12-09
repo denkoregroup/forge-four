@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Copy, Download, Upload } from 'lucide-react'
+import Profile from './Profile'
 import SessionCard from './SessionCard'
-import { deleteSession, editSession, parseBackup, rollOver } from './logic'
+import { deleteSession, editSession, parseBackup, rollOver, setProfile } from './logic'
 import type { AppState } from './types'
 
 const btn = 'flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-card px-3 font-semibold'
@@ -34,6 +35,7 @@ export default function History({ state, update }: { state: AppState; update: (f
 
   return (
     <section className="space-y-3">
+      <Profile profile={state.profile} onChange={(patch) => update((st) => setProfile(st, patch))} />
       <div className="flex gap-2">
         <button className={btn} onClick={exportJson}><Download size={18} />Export</button>
         <label className={`${btn} cursor-pointer`}>
