@@ -1,6 +1,5 @@
 import { PROGRAM } from './program'
-import { GOALS, LEVELS } from './types'
-import type { AppState, Exercise, ExerciseLog, Profile, SessionHistory, SetLog, WorkoutDay } from './types'
+import type { AppState, Exercise, ExerciseLog, SessionHistory, SetLog, WorkoutDay } from './types'
 
 export const emptyState = (): AppState => ({ version: 1, logs: {}, baseline: {}, history: [] })
 export const emptySet = (): SetLog => ({ weight: '', reps: '', done: false })
@@ -76,17 +75,6 @@ export function editSession(state: AppState, edited: SessionHistory): AppState {
   return { ...state, history, logs, baseline }
 }
 
-/** Saves the goal and/or level. Picking the one already chosen clears it. */
-export function setProfile(state: AppState, patch: Profile): AppState {
-  const profile: Profile = { ...state.profile }
-  for (const key of ['goal', 'level'] as const) {
-    if (!(key in patch)) continue
-    if (patch[key] === profile[key]) delete profile[key]
-    else (profile as Record<string, string | undefined>)[key] = patch[key]
-  }
-  return { ...state, profile }
-}
-
 export const deleteSession = (state: AppState, id: string): AppState =>
   ({ ...state, history: state.history.filter((h) => h.id !== id) })
 
@@ -108,12 +96,6 @@ const isSets = (v: unknown) =>
 // Older backups have no choice, so it is optional.
 const isChoice = (v: unknown) => v === undefined || typeof v === 'string'
 
-const isProfile = (v: unknown) =>
-  v === undefined ||
-  (isObject(v) &&
-    (v.goal === undefined || GOALS.includes(v.goal as never)) &&
-    (v.level === undefined || LEVELS.includes(v.level as never)))
-
 /** Rejects files that would crash the app, since an import is saved immediately. */
 export function parseBackup(text: string): AppState {
   const data: unknown = JSON.parse(text)
@@ -121,7 +103,6 @@ export function parseBackup(text: string): AppState {
     isObject(data) && data.version === 1 &&
     isObject(data.logs) && Object.values(data.logs).every((l) => isObject(l) && isSets(l.sets) && isChoice(l.choice)) &&
     isObject(data.baseline) && Object.values(data.baseline).every(isSets) &&
-    isProfile(data.profile) &&
     Array.isArray(data.history) && data.history.every((h) =>
       isObject(h) && typeof h.completedAt === 'string' && Array.isArray(h.exercises) &&
       h.exercises.every((e) => isObject(e) && isSets(e.sets) && isChoice(e.choice)))
