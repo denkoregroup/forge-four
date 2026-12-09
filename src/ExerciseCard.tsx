@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Check, ChevronUp, Minus, Plus, StickyNote } from 'lucide-react'
 import Picker from './Picker'
 import { emptySet, setReps, toggleSet } from './logic'
+import { applySuggestion } from './progression'
+import type { Suggestion } from './progression'
 import { repPicks, weightPicks } from './picks'
 import type { BlockKind, Exercise, ExerciseLog, SetLog } from './types'
 
@@ -10,13 +12,14 @@ interface Props {
   kind: BlockKind
   log: ExerciseLog
   ghost: SetLog[]
+  suggestion?: Suggestion | null
   onChange: (log: ExerciseLog) => void
 }
 
 const field = 'min-h-11 min-w-0 w-full rounded-xl border border-line bg-bg px-2 text-center text-white placeholder:text-slate-600 focus:border-cyan focus:outline-none'
 const small = 'flex min-h-11 items-center justify-center gap-1 rounded-xl border border-line px-3 text-sm text-slate-300 disabled:opacity-30'
 
-export default function ExerciseCard({ exercise, kind, log, ghost, onChange }: Props) {
+export default function ExerciseCard({ exercise, kind, log, ghost, suggestion, onChange }: Props) {
   const [showNote, setShowNote] = useState(!!log.note)
   // Bodyweight moves hide the weight column unless there is added load.
   const [addLoad, setAddLoad] = useState(false)
@@ -69,6 +72,13 @@ export default function ExerciseCard({ exercise, kind, log, ghost, onChange }: P
         {badge && <span className={`mr-2 rounded px-1.5 py-0.5 text-[11px] font-bold uppercase ${badge}`}>{kind}</span>}
         {exercise.target}
       </p>
+      {suggestion && !log.sets.some((s) => s.weight) && (
+        <button aria-label={`Use suggested weight for ${exercise.name}`} onClick={() => onChange(applySuggestion(log, suggestion))}
+          className="mb-2 flex min-h-11 w-full flex-wrap items-center gap-x-2 rounded-xl border border-purple/40 bg-purple/10 px-3 py-1 text-left text-sm">
+          <span className="font-bold text-white">Try {suggestion.weight} lb{suggestion.sets ? ` × ${suggestion.sets} sets` : ''}</span>
+          <span className="text-slate-400">{suggestion.reason}</span>
+        </button>
+      )}
       {exercise.options && (
         <div role="group" aria-label={`${exercise.name} option`} className="mb-2 flex flex-wrap gap-2">
           {exercise.options.map((o) => {

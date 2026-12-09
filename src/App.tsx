@@ -4,7 +4,8 @@ import ExerciseCard from './ExerciseCard'
 import History from './History'
 import TimerBar from './TimerBar'
 import { completeSession, logFor, startNewWeek } from './logic'
-import { PROGRAM, dayForDate } from './program'
+import { PROGRAM, PROGRAM_PROFILE, dayForDate } from './program'
+import { suggest } from './progression'
 import { useStore } from './useStore'
 
 export default function App() {
@@ -76,6 +77,7 @@ export default function App() {
               <h3 className={`text-xs font-bold uppercase tracking-widest ${block.kind === 'strength' ? 'text-slate-400' : block.kind === 'skill' ? 'text-purple' : 'text-pink'}`}>{block.title}</h3>
               {block.exercises.map((ex) => (
                 <ExerciseCard key={ex.id} exercise={ex} kind={block.kind} log={logFor(state, ex)} ghost={state.baseline[ex.id] ?? []}
+                  suggestion={suggest(ex, state.history, PROGRAM_PROFILE, new Date(), logFor(state, ex).choice)}
                   onChange={(log) => update((s) => ({ ...s, logs: { ...s.logs, [ex.id]: log } }))} />
               ))}
             </section>
