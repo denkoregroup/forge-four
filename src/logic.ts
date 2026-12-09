@@ -7,6 +7,9 @@ export const emptySet = (): SetLog => ({ weight: '', reps: '', done: false })
 export const logFor = (state: AppState, ex: Exercise): ExerciseLog =>
   state.logs[ex.id] ?? { sets: Array.from({ length: ex.sets }, emptySet), note: '' }
 
+/** Whether an exercise card is folded. Left alone, it folds once every set is done, but not while a picker is open. */
+export const isCollapsed = (folded: boolean | null, allDone: boolean, pickerOpen: boolean) => folded ?? (allDone && !pickerOpen)
+
 /** Entering reps (or time) is what marks a set done; clearing them unmarks it. */
 export const setReps = (set: SetLog, reps: string): SetLog => ({ ...set, reps, done: reps.trim() !== '' })
 

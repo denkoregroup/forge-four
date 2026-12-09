@@ -1,7 +1,7 @@
-import { useState } from 'react'
-import { Check, ChevronUp, Minus, Plus, StickyNote } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Check, ChevronDown, ChevronUp, Minus, Plus, StickyNote } from 'lucide-react'
 import Picker from './Picker'
-import { emptySet, setReps, toggleSet } from './logic'
+import { emptySet, isCollapsed, setReps, toggleSet } from './logic'
 import { applySuggestion } from './progression'
 import type { Suggestion } from './progression'
 import { repPicks, weightPicks } from './picks'
@@ -27,7 +27,10 @@ export default function ExerciseCard({ exercise, kind, log, ghost, suggestion, o
   const showWeight = exercise.weighted && (!exercise.bodyweight || addLoad || hasLoad)
   const [open, setOpen] = useState<{ set: number; key: 'weight' | 'reps' } | null>(null)
   const allDone = log.sets.every((s) => s.done)
-  const [expanded, setExpanded] = useState(false)
+  // null means automatic: folded once every set is done. Tapping the title overrides that until it changes.
+  const [folded, setFolded] = useState<boolean | null>(null)
+  useEffect(() => setFolded(null), [allDone])
+  const doneCount = log.sets.filter((s) => s.done).length
   const setAt = (i: number, patch: Partial<SetLog>) =>
     onChange({ ...log, sets: log.sets.map((s, j) => (j === i ? { ...s, ...patch } : s)) })
   const cols = showWeight ? 'grid-cols-[1.5rem_1fr_1fr_2.75rem]' : 'grid-cols-[1.5rem_1fr_2.75rem]'
@@ -44,14 +47,14 @@ export default function ExerciseCard({ exercise, kind, log, ghost, suggestion, o
   }
   const badge = kind === 'skill' ? 'bg-purple/20 text-purple' : kind === 'conditioning' ? 'bg-pink/20 text-pink' : ''
 
-  // Don't fold the card away while a picker is open, or typing would be cut off.
-  if (allDone && !expanded && !open) {
+  if (isCollapsed(folded, allDone, !!open)) {
     return (
       <article>
-        <button onClick={() => setExpanded(true)} className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-cyan/40 bg-cyan/5 px-3 text-left">
-          <Check className="shrink-0 text-cyan" strokeWidth={3} />
+        <button aria-label={`Expand ${exercise.name}`} onClick={() => setFolded(false)}
+          className={`flex min-h-14 w-full items-center gap-3 rounded-2xl border px-3 text-left ${allDone ? 'border-cyan/40 bg-cyan/5' : 'border-line bg-card'}`}>
+          {allDone ? <Check className="shrink-0 text-cyan" strokeWidth={3} /> : <ChevronDown className="shrink-0 text-slate-400" />}
           <span className="flex-1 font-semibold">{log.choice ?? exercise.name}</span>
-          <span className="text-sm text-slate-400">{log.sets.length}/{log.sets.length}</span>
+          <span className="text-sm text-slate-400">{doneCount}/{log.sets.length}</span>
         </button>
       </article>
     )
@@ -59,15 +62,11 @@ export default function ExerciseCard({ exercise, kind, log, ghost, suggestion, o
 
   return (
     <article className="rounded-2xl border border-line bg-card p-3">
-      {allDone ? (
-        <button aria-label={`Collapse ${exercise.name}`} onClick={() => { setOpen(null); setExpanded(false) }}
-          className="flex min-h-11 w-full items-center gap-2 text-left">
-          <h3 className="flex-1 font-bold leading-snug">{exercise.name}</h3>
-          <ChevronUp className="shrink-0 text-slate-400" />
-        </button>
-      ) : (
-        <h3 className="font-bold leading-snug">{exercise.name}</h3>
-      )}
+      <button aria-label={`Collapse ${exercise.name}`} onClick={() => { setOpen(null); setFolded(true) }}
+        className="flex min-h-11 w-full items-center gap-2 text-left">
+        <h3 className="flex-1 font-bold leading-snug">{exercise.name}</h3>
+        <ChevronUp className="shrink-0 text-slate-400" />
+      </button>
       <p className="mb-2 text-sm text-slate-400">
         {badge && <span className={`mr-2 rounded px-1.5 py-0.5 text-[11px] font-bold uppercase ${badge}`}>{kind}</span>}
         {exercise.target}
@@ -104,7 +103,7 @@ export default function ExerciseCard({ exercise, kind, log, ghost, suggestion, o
               onClick={() => {
                 if (!set.done) navigator.vibrate?.(30)
                 setOpen(null)
-                setExpanded(false)
+                setFolded(null)
                 setAt(i, toggleSet(set, ghost[i], log.sets[i - 1]))
               }}
               className={`flex size-11 items-center justify-center rounded-xl border transition active:scale-90 ${set.done ? 'border-cyan bg-cyan text-bg shadow-[0_0_14px] shadow-cyan/50' : 'border-line text-slate-600'}`}>
