@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { completeSession, deleteSession, editSession, emptyState, parseBackup, rollOver, startNewWeek, toggleSet } from './logic'
+import { completeSession, deleteSession, editSession, emptyState, parseBackup, rollOver, setReps, startNewWeek, toggleSet } from './logic'
 import { nudge, repPicks, weightPicks } from './picks'
 import { PROGRAM, dayForDate } from './program'
 import { intervalPlan, position } from './timer'
@@ -18,6 +18,11 @@ describe('logging', () => {
   it('accepts last values when checking an empty set', () => {
     expect(toggleSet({ weight: '', reps: '', done: false }, { weight: '25', reps: '10', done: false }))
       .toEqual({ weight: '25', reps: '10', done: true })
+  })
+  it('marks a set done when reps are entered, and not done when cleared', () => {
+    const empty = { weight: '25', reps: '', done: false }
+    expect(setReps(empty, '8')).toEqual({ weight: '25', reps: '8', done: true })
+    expect(setReps({ ...empty, reps: '8', done: true }, '')).toEqual({ weight: '25', reps: '', done: false })
   })
   it('saves a session, and skips an empty one', () => {
     expect(completeSession(logged, PROGRAM[0], new Date()).history).toHaveLength(1)

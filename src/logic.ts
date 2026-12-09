@@ -7,6 +7,9 @@ export const emptySet = (): SetLog => ({ weight: '', reps: '', done: false })
 export const logFor = (state: AppState, ex: Exercise): ExerciseLog =>
   state.logs[ex.id] ?? { sets: Array.from({ length: ex.sets }, emptySet), note: '' }
 
+/** Entering reps (or time) is what marks a set done; clearing them unmarks it. */
+export const setReps = (set: SetLog, reps: string): SetLog => ({ ...set, reps, done: reps.trim() !== '' })
+
 /** Checking off an empty field accepts last time's value. */
 export function toggleSet(set: SetLog, ghost: SetLog | undefined): SetLog {
   if (set.done) return { ...set, done: false }

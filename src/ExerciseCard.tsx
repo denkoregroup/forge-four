@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Check, Minus, Plus, StickyNote } from 'lucide-react'
 import Picker from './Picker'
-import { emptySet, toggleSet } from './logic'
+import { emptySet, setReps, toggleSet } from './logic'
 import { repPicks, weightPicks } from './picks'
 import type { BlockKind, Exercise, ExerciseLog, SetLog } from './types'
 
@@ -41,7 +41,8 @@ export default function ExerciseCard({ exercise, kind, log, ghost, onChange }: P
   }
   const badge = kind === 'skill' ? 'bg-purple/20 text-purple' : kind === 'conditioning' ? 'bg-pink/20 text-pink' : ''
 
-  if (allDone && !expanded) {
+  // Don't fold the card away while a picker is open, or typing would be cut off.
+  if (allDone && !expanded && !open) {
     return (
       <article>
         <button onClick={() => setExpanded(true)} className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-cyan/40 bg-cyan/5 px-3 text-left">
@@ -83,7 +84,7 @@ export default function ExerciseCard({ exercise, kind, log, ghost, onChange }: P
             {open?.set === i && (open.key === 'reps' || showWeight) && (
               <Picker label={`${exercise.name} set ${i + 1} ${open.key}`} value={set[open.key]} from={ghost[i]?.[open.key] || log.sets[i - 1]?.[open.key] || ''}
                 picks={open.key === 'reps' ? repPicks(exercise.target) : weightPicks(ghost[i]?.weight || log.sets[i - 1]?.weight || '')}
-                step={open.key === 'reps' ? 1 : 2.5} onChange={(v) => setAt(i, { [open.key]: v })} onClose={() => setOpen(null)} />
+                step={open.key === 'reps' ? 1 : 2.5} onChange={(v) => onChange({ ...log, sets: log.sets.map((s, j) => (j !== i ? s : open.key === 'reps' ? setReps(s, v) : { ...s, weight: v })) })} onClose={() => setOpen(null)} />
             )}
           </div>
         ))}
