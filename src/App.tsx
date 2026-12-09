@@ -26,8 +26,9 @@ export default function App() {
   const complete = () => {
     const next = completeSession(state, day, new Date())
     if (next === state) return setToast('Log at least one set first.')
+    const updated = next.history.length === state.history.length
     update(() => next)
-    setToast('Session saved to history.')
+    setToast(updated ? 'Session updated.' : 'Session saved to history.')
   }
 
   return (
@@ -55,7 +56,7 @@ export default function App() {
       {error && <p role="alert" className="my-2 rounded-xl border border-pink p-3 text-pink">{error}</p>}
 
       {view === 'history' ? (
-        <History state={state} onImport={(s) => update(() => s)} />
+        <History state={state} update={update} />
       ) : (
         <main className="space-y-3">
           <h2 className="pt-1 text-lg font-bold">{day.name}</h2>
