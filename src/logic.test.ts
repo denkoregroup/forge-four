@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { completeSession, deleteSession, editSession, emptyState, parseBackup, rollOver, setReps, startNewWeek, toggleSet } from './logic'
+import { completeSession, deleteSession, editSession, emptyState, parseBackup, isCollapsed, rollOver, setReps, startNewWeek, toggleSet } from './logic'
 import { nudge, repPicks, weightPicks } from './picks'
 import { PROGRAM, dayForDate } from './program'
 import { intervalPlan, position } from './timer'
@@ -36,6 +36,13 @@ describe('logging', () => {
     const multi = PROGRAM.flatMap((d) => d.blocks.flatMap((b) => b.exercises)).filter((e) => e.options)
     expect(multi.length).toBeGreaterThan(0)
     expect(multi.every((e) => e.options!.length >= 2)).toBe(true)
+  })
+  it('folds an exercise by itself once done, unless a picker is open or the person chose', () => {
+    expect(isCollapsed(null, true, false)).toBe(true)
+    expect(isCollapsed(null, true, true)).toBe(false)
+    expect(isCollapsed(null, false, false)).toBe(false)
+    expect(isCollapsed(true, false, false)).toBe(true) // folded by hand while unfinished
+    expect(isCollapsed(false, true, false)).toBe(false) // reopened after finishing
   })
   it('marks a set done when reps are entered, and not done when cleared', () => {
     const empty = { weight: '25', reps: '', done: false }
