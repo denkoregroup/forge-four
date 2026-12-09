@@ -68,6 +68,10 @@ describe('logging', () => {
     expect(parseBackup(JSON.stringify(logged))).toEqual(logged)
     expect(() => parseBackup('{"version":1,"logs":{"a":{}},"baseline":{},"history":[]}')).toThrow()
   })
+  it('rejects a session whose date is not a real date', () => {
+    const bad = { ...emptyState(), history: [{ id: 'x', completedAt: 'last tuesday', dayId: 'd1', dayName: 'Day', exercises: [] }] }
+    expect(() => parseBackup(JSON.stringify(bad))).toThrow()
+  })
 })
 
 describe('sessions', () => {

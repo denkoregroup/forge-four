@@ -107,7 +107,7 @@ export function parseBackup(text: string): AppState {
     isObject(data.logs) && Object.values(data.logs).every((l) => isObject(l) && isSets(l.sets) && isChoice(l.choice)) &&
     isObject(data.baseline) && Object.values(data.baseline).every(isSets) &&
     Array.isArray(data.history) && data.history.every((h) =>
-      isObject(h) && typeof h.completedAt === 'string' && Array.isArray(h.exercises) &&
+      isObject(h) && typeof h.completedAt === 'string' && !Number.isNaN(Date.parse(h.completedAt)) && Array.isArray(h.exercises) &&
       h.exercises.every((e) => isObject(e) && isSets(e.sets) && isChoice(e.choice)))
   if (!ok) throw new Error('Not a Forge Four backup')
   return data as unknown as AppState

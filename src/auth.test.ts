@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleanCode, cleanEmail, isCode, isEmail } from './auth'
+import { cleanEmail, isEmail, linkProblem } from './auth'
 
 describe('sign-in input', () => {
   it('accepts normal emails and trims and lowercases them', () => {
@@ -8,10 +8,9 @@ describe('sign-in input', () => {
     expect(isEmail('david')).toBe(false)
     expect(isEmail('a b@c.com')).toBe(false)
   })
-  it('keeps only the digits of a pasted code', () => {
-    expect(cleanCode('123 456')).toBe('123456')
-    expect(cleanCode('12-34-56-78-90')).toBe('12345678')
-    expect(isCode('123 456')).toBe(true)
-    expect(isCode('12345')).toBe(false)
+  it('spots an expired or used sign-in link, and ignores a normal visit', () => {
+    expect(linkProblem('#error=access_denied&error_code=otp_expired&error_description=expired')).toMatch(/did not work/)
+    expect(linkProblem('#access_token=abc&type=magiclink')).toBeNull()
+    expect(linkProblem('')).toBeNull()
   })
 })
