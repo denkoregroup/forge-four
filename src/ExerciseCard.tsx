@@ -47,7 +47,7 @@ export default function ExerciseCard({ exercise, kind, log, ghost, onChange }: P
       <article>
         <button onClick={() => setExpanded(true)} className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-cyan/40 bg-cyan/5 px-3 text-left">
           <Check className="shrink-0 text-cyan" strokeWidth={3} />
-          <span className="flex-1 font-semibold">{exercise.name}</span>
+          <span className="flex-1 font-semibold">{log.choice ?? exercise.name}</span>
           <span className="text-sm text-slate-400">{log.sets.length}/{log.sets.length}</span>
         </button>
       </article>
@@ -61,6 +61,17 @@ export default function ExerciseCard({ exercise, kind, log, ghost, onChange }: P
         {badge && <span className={`mr-2 rounded px-1.5 py-0.5 text-[11px] font-bold uppercase ${badge}`}>{kind}</span>}
         {exercise.target}
       </p>
+      {exercise.options && (
+        <div role="group" aria-label={`${exercise.name} option`} className="mb-2 flex flex-wrap gap-2">
+          {exercise.options.map((o) => {
+            const chosen = log.choice === o
+            return (
+              <button key={o} aria-pressed={chosen} onClick={() => onChange({ ...log, choice: chosen ? undefined : o })}
+                className={`min-h-11 rounded-xl border px-3 text-sm font-semibold active:scale-95 ${chosen ? 'border-cyan bg-cyan text-bg' : 'border-line bg-bg text-slate-300'}`}>{o}</button>
+            )
+          })}
+        </div>
+      )}
       <div className={`grid ${cols} items-center gap-2`}>
         <span className="text-[11px] text-slate-500">Set</span>
         {showWeight && <span className="text-center text-[11px] text-slate-500">{exercise.bodyweight ? 'Added (lbs)' : 'Weight (lbs)'}</span>}
@@ -76,7 +87,7 @@ export default function ExerciseCard({ exercise, kind, log, ghost, onChange }: P
                 if (!set.done) navigator.vibrate?.(30)
                 setOpen(null)
                 setExpanded(false)
-                setAt(i, toggleSet(set, ghost[i]))
+                setAt(i, toggleSet(set, ghost[i], log.sets[i - 1]))
               }}
               className={`flex size-11 items-center justify-center rounded-xl border transition active:scale-90 ${set.done ? 'border-cyan bg-cyan text-bg shadow-[0_0_14px] shadow-cyan/50' : 'border-line text-slate-600'}`}>
               <Check strokeWidth={3} />

@@ -9,6 +9,8 @@ export interface Exercise {
   weighted: boolean
   /** weight field is only for added load, hidden until asked for */
   bodyweight?: boolean
+  /** either/or moves: the choices to pick from */
+  options?: string[]
 }
 
 export interface WorkoutBlock {
@@ -35,6 +37,8 @@ export interface SetLog {
 export interface ExerciseLog {
   sets: SetLog[]
   note: string
+  /** which option was done, for either/or exercises */
+  choice?: string
   /** local date this entry was saved to history; it clears on a later day */
   doneOn?: string
 }
@@ -44,7 +48,7 @@ export interface SessionHistory {
   completedAt: string
   dayId: string
   dayName: string
-  exercises: { id?: string; name: string; note: string; sets: SetLog[] }[]
+  exercises: { id?: string; name: string; choice?: string; note: string; sets: SetLog[] }[]
 }
 
 export interface AppState {

@@ -19,6 +19,24 @@ describe('logging', () => {
     expect(toggleSet({ weight: '', reps: '', done: false }, { weight: '25', reps: '10', done: false }))
       .toEqual({ weight: '25', reps: '10', done: true })
   })
+  it('with no history, checking a set copies the set above it', () => {
+    const empty = { weight: '', reps: '', done: false }
+    expect(toggleSet(empty, undefined, { weight: '25', reps: '8', done: true })).toEqual({ weight: '25', reps: '8', done: true })
+    expect(toggleSet(empty, { weight: '30', reps: '6', done: false }, { weight: '25', reps: '8', done: true }))
+      .toEqual({ weight: '30', reps: '6', done: true })
+  })
+  it('remembers which option was done, in history and backups', () => {
+    const state = { ...emptyState(), logs: { 'd4-row': { note: '', choice: 'Inverted Rows', sets: [{ weight: '', reps: '8', done: true }] } } }
+    const saved = completeSession(state, PROGRAM[3], new Date())
+    expect(saved.history[0].exercises[0].choice).toBe('Inverted Rows')
+    expect(parseBackup(JSON.stringify(saved)).history[0].exercises[0].choice).toBe('Inverted Rows')
+    expect(() => parseBackup(JSON.stringify({ ...state, logs: { a: { note: '', choice: 3, sets: [] } } }))).toThrow()
+  })
+  it('gives every either/or exercise at least two options', () => {
+    const multi = PROGRAM.flatMap((d) => d.blocks.flatMap((b) => b.exercises)).filter((e) => e.options)
+    expect(multi.length).toBeGreaterThan(0)
+    expect(multi.every((e) => e.options!.length >= 2)).toBe(true)
+  })
   it('marks a set done when reps are entered, and not done when cleared', () => {
     const empty = { weight: '25', reps: '', done: false }
     expect(setReps(empty, '8')).toEqual({ weight: '25', reps: '8', done: true })
