@@ -28,7 +28,7 @@ export default function SessionCard({ session, onSave, onDelete }: Props) {
       </summary>
       {(draft ?? session).exercises.map((e, i) => (
         <div key={e.name} className="mt-2 text-sm">
-          <div className="font-semibold">{e.name}</div>
+          <div className="font-semibold">{e.choice ?? e.name}</div>
           {draft ? (
             <div className="space-y-2 pt-1">
               {e.sets.map((s, k) => (
