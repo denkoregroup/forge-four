@@ -56,10 +56,10 @@ export const LEVELS = ['beginner', 'intermediate', 'advanced'] as const
 export type Goal = (typeof GOALS)[number]
 export type Level = (typeof LEVELS)[number]
 
-/** What the person is training for. Either part can be unset. */
+/** What a program is built for. It belongs to the program and changes only when the program does. */
 export interface Profile {
-  goal?: Goal
-  level?: Level
+  goal: Goal
+  level: Level
 }
 
 export interface AppState {
@@ -69,6 +69,4 @@ export interface AppState {
   /** last logged values, shown as placeholders */
   baseline: Record<string, SetLog[]>
   history: SessionHistory[]
-  /** absent in backups made before goals existed */
-  profile?: Profile
 }

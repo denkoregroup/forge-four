@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { completeSession, deleteSession, editSession, emptyState, parseBackup, rollOver, setProfile, setReps, startNewWeek, toggleSet } from './logic'
+import { GOALS, LEVELS } from './types'
+import { completeSession, deleteSession, editSession, emptyState, parseBackup, rollOver, setReps, startNewWeek, toggleSet } from './logic'
 import { nudge, repPicks, weightPicks } from './picks'
-import { PROGRAM, dayForDate } from './program'
+import { PROGRAM, PROGRAM_PROFILE, dayForDate } from './program'
 import { intervalPlan, position } from './timer'
 
 describe('program', () => {
@@ -9,6 +10,10 @@ describe('program', () => {
     expect(dayForDate(new Date(2026, 11, 8)).id).toBe('d1') // Tue
     expect(dayForDate(new Date(2026, 11, 7)).id).toBe('d1') // Mon
     expect(dayForDate(new Date(2026, 11, 13)).id).toBe('d4') // Sun
+  })
+  it('says what the program is built for', () => {
+    expect(GOALS).toContain(PROGRAM_PROFILE.goal)
+    expect(LEVELS).toContain(PROGRAM_PROFILE.level)
   })
 })
 
@@ -107,37 +112,5 @@ describe('timer', () => {
     expect(position(plan, 0)?.remaining).toBe(180)
     expect(position(plan, 200)?.segment).toMatchObject({ phase: 'REST', round: 1 })
     expect(position(plan, 5 * 180 + 4 * 60)).toBeNull()
-  })
-})
-
-describe('training profile', () => {
-  const set = { weight: '25', reps: '10', done: true }
-  const withLog = { ...emptyState(), logs: { 'd1-dips': { note: '', sets: [set] } } }
-
-  it('saves goal and level separately, and tapping the chosen one clears it', () => {
-    const a = setProfile(emptyState(), { goal: 'muscle' })
-    expect(a.profile).toEqual({ goal: 'muscle' })
-    const b = setProfile(a, { level: 'advanced' })
-    expect(b.profile).toEqual({ goal: 'muscle', level: 'advanced' })
-    expect(setProfile(b, { goal: 'muscle' }).profile).toEqual({ level: 'advanced' })
-  })
-  it('imports a backup made before profiles existed, with no profile set', () => {
-    const old = JSON.stringify(withLog)
-    expect(JSON.parse(old).profile).toBeUndefined()
-    expect(parseBackup(old).profile).toBeUndefined()
-  })
-  it('keeps the profile through a backup, a new week, a rollover and a completed session', () => {
-    const state = setProfile(setProfile(withLog, { goal: 'muscle' }), { level: 'advanced' })
-    const want = { goal: 'muscle', level: 'advanced' }
-    expect(parseBackup(JSON.stringify(state)).profile).toEqual(want)
-    expect(startNewWeek(state).profile).toEqual(want)
-    expect(rollOver(state, new Date(2030, 0, 1)).profile).toEqual(want)
-    expect(completeSession(state, PROGRAM[0], new Date()).profile).toEqual(want)
-  })
-  it('rejects a backup with an unknown goal or level', () => {
-    const bad = (profile: unknown) => JSON.stringify({ ...emptyState(), profile })
-    expect(() => parseBackup(bad({ goal: 'bulk' }))).toThrow()
-    expect(() => parseBackup(bad({ level: 'pro' }))).toThrow()
-    expect(() => parseBackup(bad('muscle'))).toThrow()
   })
 })
