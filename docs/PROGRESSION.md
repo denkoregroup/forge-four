@@ -16,3 +16,9 @@ For lifted exercises, the app shows a small "Try 102.5 lb" chip with a short rea
 
 ## Tuning
 All the numbers live in one settings file in the source. The time-off percentages are a starting point and should be tuned after real use.
+
+## Progress and records
+
+The Progress tab charts each lifted or bodyweight exercise from saved history, with no connection needed. Lifts show top weight and total volume; bodyweight and timed moves show best set and total reps or seconds. Either/or exercises get a separate chart per option.
+
+A personal record is a new heaviest weight lifted for at least the bottom of the program's rep range. Bodyweight moves set a record with more reps or seconds in one set.
