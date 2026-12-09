@@ -28,9 +28,9 @@ Four-day program with cool-downs, set logging, rest and round timers, history, n
 7. [Sync to the cloud (#7)](https://github.com/denkoregroup/forge-four/issues/7)
 8. [Add invite-only accounts (#13)](https://github.com/denkoregroup/forge-four/issues/13)
 9. [Give each account its own program (#14)](https://github.com/denkoregroup/forge-four/issues/14)
-10. [Coach chat that drafts a workout plan (#15)](https://github.com/denkoregroup/forge-four/issues/15)
 
 ## Backlog
+- Coach chat inside the app (#15), optional since plans can be made in a Claude session
 - Progress charts
 - Personal record badges
 - Edit the program inside the app
