@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Minus, Plus, StickyNote } from 'lucide-react'
+import { Check, ChevronUp, Minus, Plus, StickyNote } from 'lucide-react'
 import Picker from './Picker'
 import { emptySet, setReps, toggleSet } from './logic'
 import { repPicks, weightPicks } from './picks'
@@ -56,7 +56,15 @@ export default function ExerciseCard({ exercise, kind, log, ghost, onChange }: P
 
   return (
     <article className="rounded-2xl border border-line bg-card p-3">
-      <h3 className="font-bold leading-snug">{exercise.name}</h3>
+      {allDone ? (
+        <button aria-label={`Collapse ${exercise.name}`} onClick={() => { setOpen(null); setExpanded(false) }}
+          className="flex min-h-11 w-full items-center gap-2 text-left">
+          <h3 className="flex-1 font-bold leading-snug">{exercise.name}</h3>
+          <ChevronUp className="shrink-0 text-slate-400" />
+        </button>
+      ) : (
+        <h3 className="font-bold leading-snug">{exercise.name}</h3>
+      )}
       <p className="mb-2 text-sm text-slate-400">
         {badge && <span className={`mr-2 rounded px-1.5 py-0.5 text-[11px] font-bold uppercase ${badge}`}>{kind}</span>}
         {exercise.target}
