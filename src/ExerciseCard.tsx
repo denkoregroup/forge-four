@@ -83,7 +83,7 @@ export default function ExerciseCard({ exercise, kind, log, ghost, onChange }: P
             {open?.set === i && (open.key === 'reps' || showWeight) && (
               <Picker label={`${exercise.name} set ${i + 1} ${open.key}`} value={set[open.key]} from={ghost[i]?.[open.key] || log.sets[i - 1]?.[open.key] || ''}
                 picks={open.key === 'reps' ? repPicks(exercise.target) : weightPicks(ghost[i]?.weight || log.sets[i - 1]?.weight || '')}
-                step={open.key === 'reps' ? 1 : 2.5} onChange={(v) => setAt(i, { [open.key]: v })} />
+                step={open.key === 'reps' ? 1 : 2.5} onChange={(v) => setAt(i, { [open.key]: v })} onClose={() => setOpen(null)} />
             )}
           </div>
         ))}
