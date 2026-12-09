@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Check, Minus, Plus, StickyNote } from 'lucide-react'
+import Picker from './Picker'
 import { emptySet, toggleSet } from './logic'
+import { repPicks, weightPicks } from './picks'
 import type { BlockKind, Exercise, ExerciseLog, SetLog } from './types'
 
 interface Props {
@@ -20,10 +22,36 @@ export default function ExerciseCard({ exercise, kind, log, ghost, onChange }: P
   const [addLoad, setAddLoad] = useState(false)
   const hasLoad = [...log.sets, ...ghost].some((s) => s.weight)
   const showWeight = exercise.weighted && (!exercise.bodyweight || addLoad || hasLoad)
+  const [open, setOpen] = useState<{ set: number; key: 'weight' | 'reps' } | null>(null)
+  const allDone = log.sets.every((s) => s.done)
+  const [expanded, setExpanded] = useState(false)
   const setAt = (i: number, patch: Partial<SetLog>) =>
     onChange({ ...log, sets: log.sets.map((s, j) => (j === i ? { ...s, ...patch } : s)) })
   const cols = showWeight ? 'grid-cols-[1.5rem_1fr_1fr_2.75rem]' : 'grid-cols-[1.5rem_1fr_2.75rem]'
+  const cell = (i: number, key: 'weight' | 'reps', label: string) => {
+    const value = log.sets[i][key]
+    const active = open?.set === i && open.key === key
+    return (
+      <button aria-label={`${exercise.name} set ${i + 1} ${label}`} aria-expanded={active}
+        onClick={() => setOpen(active ? null : { set: i, key })}
+        className={`${field} font-semibold tabular-nums ${active ? 'border-cyan' : ''} ${value ? '' : '!text-slate-500'}`}>
+        {value || ghost[i]?.[key] || '—'}
+      </button>
+    )
+  }
   const badge = kind === 'skill' ? 'bg-purple/20 text-purple' : kind === 'conditioning' ? 'bg-pink/20 text-pink' : ''
+
+  if (allDone && !expanded) {
+    return (
+      <article>
+        <button onClick={() => setExpanded(true)} className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-cyan/40 bg-cyan/5 px-3 text-left">
+          <Check className="shrink-0 text-cyan" strokeWidth={3} />
+          <span className="flex-1 font-semibold">{exercise.name}</span>
+          <span className="text-sm text-slate-400">{log.sets.length}/{log.sets.length}</span>
+        </button>
+      </article>
+    )
+  }
 
   return (
     <article className="rounded-2xl border border-line bg-card p-3">
@@ -40,17 +68,23 @@ export default function ExerciseCard({ exercise, kind, log, ghost, onChange }: P
         {log.sets.map((set, i) => (
           <div key={i} className="contents">
             <span className="text-sm text-slate-400">{i + 1}</span>
-            {showWeight && (
-              <input className={field} inputMode="decimal" aria-label={`${exercise.name} set ${i + 1} weight`}
-                value={set.weight} placeholder={ghost[i]?.weight ?? '—'} onChange={(e) => setAt(i, { weight: e.target.value })} />
-            )}
-            <input className={field} inputMode="decimal" aria-label={`${exercise.name} set ${i + 1} reps or time`}
-              value={set.reps} placeholder={ghost[i]?.reps ?? '—'} onChange={(e) => setAt(i, { reps: e.target.value })} />
+            {showWeight && cell(i, 'weight', 'weight')}
+            {cell(i, 'reps', 'reps or time')}
             <button aria-label={`Complete ${exercise.name} set ${i + 1}`} aria-pressed={set.done}
-              onClick={() => setAt(i, toggleSet(set, ghost[i]))}
-              className={`flex size-11 items-center justify-center rounded-xl border ${set.done ? 'border-cyan bg-cyan text-bg' : 'border-line text-slate-600'}`}>
+              onClick={() => {
+                if (!set.done) navigator.vibrate?.(30)
+                setOpen(null)
+                setExpanded(false)
+                setAt(i, toggleSet(set, ghost[i]))
+              }}
+              className={`flex size-11 items-center justify-center rounded-xl border transition active:scale-90 ${set.done ? 'border-cyan bg-cyan text-bg shadow-[0_0_14px] shadow-cyan/50' : 'border-line text-slate-600'}`}>
               <Check strokeWidth={3} />
             </button>
+            {open?.set === i && (open.key === 'reps' || showWeight) && (
+              <Picker label={`${exercise.name} set ${i + 1} ${open.key}`} value={set[open.key]} from={ghost[i]?.[open.key] || log.sets[i - 1]?.[open.key] || ''}
+                picks={open.key === 'reps' ? repPicks(exercise.target) : weightPicks(ghost[i]?.weight || log.sets[i - 1]?.weight || '')}
+                step={open.key === 'reps' ? 1 : 2.5} onChange={(v) => setAt(i, { [open.key]: v })} />
+            )}
           </div>
         ))}
       </div>

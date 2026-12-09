@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { completeSession, deleteSession, editSession, emptyState, parseBackup, rollOver, startNewWeek, toggleSet } from './logic'
+import { nudge, repPicks, weightPicks } from './picks'
 import { PROGRAM, dayForDate } from './program'
 import { intervalPlan, position } from './timer'
 
@@ -63,6 +64,16 @@ describe('sessions', () => {
   })
   it('deletes a session', () => {
     expect(deleteSession(done, done.history[0].id).history).toHaveLength(0)
+  })
+})
+
+describe('quick picks', () => {
+  it('follows the target and last weight', () => {
+    expect(repPicks('4 × 8–12')).toEqual([8, 9, 10, 11, 12])
+    expect(repPicks('3 × 12')).toEqual([8, 10, 12, 14])
+    expect(repPicks('3 × 20–30s')).toEqual([20, 23, 26, 29, 30])
+    expect(weightPicks('30')).toEqual([20, 25, 30, 35, 40])
+    expect(nudge('', -2.5)).toBe('0')
   })
 })
 

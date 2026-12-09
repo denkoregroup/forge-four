@@ -23,6 +23,9 @@ export default function App() {
 
   if (!state) return <p className="p-6">{error || 'Loading…'}</p>
 
+  const sets = day.blocks.flatMap((b) => b.exercises).flatMap((ex) => logFor(state, ex).sets)
+  const doneCount = sets.filter((s) => s.done).length
+
   const complete = () => {
     const next = completeSession(state, day, new Date())
     if (next === state) return setToast('Log at least one set first.')
@@ -50,6 +53,14 @@ export default function App() {
               </button>
             ))}
           </nav>
+        )}
+        {view === 'workout' && (
+          <div className="mt-2 flex items-center gap-2 text-xs text-slate-400">
+            <div className="h-2 flex-1 overflow-hidden rounded-full bg-card" role="progressbar" aria-valuenow={doneCount} aria-valuemin={0} aria-valuemax={sets.length}>
+              <div className="h-full bg-linear-to-r from-purple via-pink to-cyan transition-all" style={{ width: `${(doneCount / sets.length) * 100}%` }} />
+            </div>
+            <span className="tabular-nums">{doneCount}/{sets.length} sets</span>
+          </div>
         )}
       </header>
 
