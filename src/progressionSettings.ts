@@ -6,13 +6,12 @@ export const PROGRESSION = {
   incrementLb: 2.5,
   /** weight step after a good session, by level */
   stepPercent: { beginner: 5, intermediate: 3, advanced: 2 } satisfies Record<Level, number>,
-  /** used until a level is chosen: small and cautious */
-  unsetStepPercent: 2.5,
   /** no step is ever larger than this (one plate jump on very light loads is the exception) */
   maxStepPercent: 5,
   /** rep range used when an exercise has no range of its own */
   repRange: { strength: [1, 6], muscle: [6, 12], 'fat-loss': [10, 15], general: [8, 12] } satisfies Record<Goal, [number, number]>,
-  defaultGoal: 'general' as Goal,
+  /** sets lighter than this share of the top weight are warm-ups and are ignored */
+  workSetFraction: 0.8,
   /** sessions in a row that fall below the bottom of the range before the weight comes down */
   missesToLower: 2,
   timeOff: {

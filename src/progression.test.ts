@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { applySuggestion, repRange, suggest } from './progression'
-import { PROGRAM } from './program'
+import { PROGRAM, PROGRAM_PROFILE } from './program'
 import type { Exercise, Profile, SessionHistory } from './types'
 
 const DAY = 86_400_000
@@ -12,16 +12,21 @@ const session = (weight: number, reps: number[], daysAgo: number, choice?: strin
   id: `s${daysAgo}${choice ?? ''}`, completedAt: new Date(now.getTime() - daysAgo * DAY).toISOString(), dayId: 'd', dayName: 'Day',
   exercises: [{ id, name: 'Row', choice, note: '', sets: reps.map((r) => ({ weight: String(weight), reps: String(r), done: true })) }],
 })
+const adv: Profile = { goal: 'muscle', level: 'advanced' }
 const level = (l: Profile['level']): Profile => ({ level: l, goal: 'muscle' })
+
+/** a past session with [weight, reps] for each set, for warm-ups and heavier sets */
+const mixed = (pairs: [number, number][], daysAgo: number): SessionHistory => ({
+  ...session(0, [], daysAgo), exercises: [{ id: 'x', name: 'Row', note: '', sets: pairs.map(([w, r]) => ({ weight: String(w), reps: String(r), done: true })) }],
+})
 
 describe('rep range', () => {
   it('uses the program range, a single number as a range of one, and the goal when there is none', () => {
-    expect(repRange(row)).toEqual([8, 10])
-    expect(repRange({ ...row, target: '3 × 10 per leg' })).toEqual([10, 10])
-    expect(repRange({ ...row, target: '2–3 × 12–15' })).toEqual([12, 15])
-    expect(repRange({ ...row, target: 'heavy' }, { goal: 'muscle' })).toEqual([6, 12])
-    expect(repRange({ ...row, target: 'heavy' }, { goal: 'strength' })).toEqual([1, 6])
-    expect(repRange({ ...row, target: 'heavy' })).toEqual([8, 12])
+    expect(repRange(row, adv)).toEqual([8, 10])
+    expect(repRange({ ...row, target: '3 × 10 per leg' }, adv)).toEqual([10, 10])
+    expect(repRange({ ...row, target: '2–3 × 12–15' }, adv)).toEqual([12, 15])
+    expect(repRange({ ...row, target: 'heavy' }, { goal: 'muscle', level: 'advanced' })).toEqual([6, 12])
+    expect(repRange({ ...row, target: 'heavy' }, { goal: 'strength', level: 'advanced' })).toEqual([1, 6])
   })
 })
 
@@ -42,8 +47,13 @@ describe('next weight', () => {
   it('always moves at least one plate step, even on light loads', () => {
     expect(suggest(row, [session(20, [10, 10, 10], 3)], level('advanced'), now)?.weight).toBe(22.5)
   })
-  it('uses small steps until a level is chosen', () => {
-    expect(suggest(row, [session(300, [10, 10, 10], 3)], undefined, now)?.weight).toBe(307.5)
+  it('ignores lighter warm-up sets when deciding', () => {
+    // 15, 15 are warm-ups; both 30 lb work sets hit the top, and 4 sets were done in all
+    expect(suggest(row, [mixed([[15, 10], [15, 10], [30, 10], [30, 10]], 3)], level('advanced'), now)?.weight).toBe(32.5)
+    // a short warm-up set is not a miss
+    expect(suggest(row, [mixed([[15, 5], [30, 10], [30, 10], [30, 10]], 3)], level('advanced'), now)?.weight).toBe(32.5)
+    // a work set under the range still holds
+    expect(suggest(row, [mixed([[15, 10], [30, 10], [30, 6]], 3)], level('advanced'), now)).toMatchObject({ weight: 30 })
   })
   it('holds after one miss of the bottom of the range, and lowers after two in a row', () => {
     expect(suggest(row, [session(100, [8, 8, 6], 3)], level('intermediate'), now)).toMatchObject({ weight: 100 })
@@ -87,9 +97,9 @@ describe('after time off', () => {
 
 describe('which exercises and options', () => {
   it('skips bodyweight, unweighted and exercises with no past numbers', () => {
-    expect(suggest({ ...row, bodyweight: true }, [session(100, [10, 10, 10], 3)], undefined, now)).toBeNull()
-    expect(suggest({ ...row, weighted: false }, [session(100, [10, 10, 10], 3)], undefined, now)).toBeNull()
-    expect(suggest(row, [], undefined, now)).toBeNull()
+    expect(suggest({ ...row, bodyweight: true }, [session(100, [10, 10, 10], 3)], level('advanced'), now)).toBeNull()
+    expect(suggest({ ...row, weighted: false }, [session(100, [10, 10, 10], 3)], level('advanced'), now)).toBeNull()
+    expect(suggest(row, [], level('advanced'), now)).toBeNull()
   })
   it('follows the option picked on either/or exercises', () => {
     const pull: Exercise = { ...row, options: ['Weighted Pull-Ups', 'Heavy Lat Pulldowns'] }
@@ -121,6 +131,6 @@ describe('applying a suggestion', () => {
 describe('program', () => {
   it('gives the lifted exercises a rep range the progression can read', () => {
     const lifted = PROGRAM.flatMap((d) => d.blocks.flatMap((b) => b.exercises)).filter((e) => e.weighted && !e.bodyweight)
-    for (const e of lifted) expect(repRange(e)[0]).toBeGreaterThan(0)
+    for (const e of lifted) expect(repRange(e, PROGRAM_PROFILE)[0]).toBeGreaterThan(0)
   })
 })
