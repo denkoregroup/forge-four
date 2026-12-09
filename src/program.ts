@@ -9,13 +9,15 @@ const cooldown = (day: string, target: string): WorkoutBlock => ({
   exercises: [ex(`${day}-cooldown`, 'Cool-Down · about 5 min', 1, target, false)],
 })
 
+const bw = (...args: Parameters<typeof ex>): Exercise => ({ ...ex(...args), bodyweight: true })
+
 export const PROGRAM: WorkoutDay[] = [
   {
     id: 'd1', weekday: 2, label: 'Tue', name: 'Upper Push',
     blocks: [
       { title: 'Skill', kind: 'skill', exercises: [
-        ex('d1-pike', 'Pike Push-Ups / Wall Handstand Holds', 4, '4 × 6–10 reps or 20–30s'),
-        ex('d1-dips', 'Dips', 4, '4 × 8–12'),
+        bw('d1-pike', 'Pike Push-Ups / Wall Handstand Holds', 4, '4 × 6–10 reps or 20–30s'),
+        bw('d1-dips', 'Dips', 4, '4 × 8–12'),
       ] },
       { title: 'Strength', kind: 'strength', exercises: [
         ex('d1-incline', 'Incline Dumbbell Press', 3, '3 × 8–10'),
@@ -29,8 +31,8 @@ export const PROGRAM: WorkoutDay[] = [
     id: 'd2', weekday: 4, label: 'Thu', name: 'Upper Pull & Muscle-Up',
     blocks: [
       { title: 'Skill', kind: 'skill', exercises: [
-        ex('d2-c2b', 'Chest-to-Bar Pull-Ups / Banded Muscle-Up Transitions', 4, '4 × 4–6'),
-        ex('d2-hang', 'False-Grip Dead Hangs / Scapular Pulls', 3, '3 × 20–30s'),
+        bw('d2-c2b', 'Chest-to-Bar Pull-Ups / Banded Muscle-Up Transitions', 4, '4 × 4–6'),
+        bw('d2-hang', 'False-Grip Dead Hangs / Scapular Pulls', 3, '3 × 20–30s'),
       ] },
       { title: 'Strength', kind: 'strength', exercises: [
         ex('d2-pullup', 'Weighted Pull-Ups / Heavy Lat Pulldowns', 3, '3 × 8–10'),
@@ -63,10 +65,10 @@ export const PROGRAM: WorkoutDay[] = [
         ex('d4-box', 'Boxing / Heavy Bag / Shadowboxing', 5, '5 rounds × 3 min / 1 min rest', false),
       ] },
       { title: 'Bodyweight & Core Circuit · 3 rounds', kind: 'strength', exercises: [
-        ex('d4-pushup', 'Push-Ups', 3, '3 × 12–15'),
-        ex('d4-row', 'Pull-Ups / Inverted Rows', 3, '3 × 8–10'),
-        ex('d4-back', 'Back Extensions / Glute Bridges', 3, '3 × 15'),
-        ex('d4-abs', 'Hanging Knee/Leg Raises or Ab Wheel', 3, '3 × 10–12'),
+        bw('d4-pushup', 'Push-Ups', 3, '3 × 12–15'),
+        bw('d4-row', 'Pull-Ups / Inverted Rows', 3, '3 × 8–10'),
+        bw('d4-back', 'Back Extensions / Glute Bridges', 3, '3 × 15'),
+        bw('d4-abs', 'Hanging Knee/Leg Raises or Ab Wheel', 3, '3 × 10–12'),
       ] },
       { title: 'Endurance Finisher', kind: 'conditioning', exercises: [
         ex('d4-zone2', 'Zone 2 Run / Incline Walk', 1, '25–35 min, conversational', false),

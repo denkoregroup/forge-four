@@ -7,6 +7,8 @@ export interface Exercise {
   sets: number
   /** false for runs, rounds and other work with no load */
   weighted: boolean
+  /** weight field is only for added load, hidden until asked for */
+  bodyweight?: boolean
 }
 
 export interface WorkoutBlock {
@@ -33,6 +35,8 @@ export interface SetLog {
 export interface ExerciseLog {
   sets: SetLog[]
   note: string
+  /** local date this entry was saved to history; it clears on a later day */
+  doneOn?: string
 }
 
 export interface SessionHistory {
@@ -40,7 +44,7 @@ export interface SessionHistory {
   completedAt: string
   dayId: string
   dayName: string
-  exercises: { name: string; note: string; sets: SetLog[] }[]
+  exercises: { id?: string; name: string; note: string; sets: SetLog[] }[]
 }
 
 export interface AppState {

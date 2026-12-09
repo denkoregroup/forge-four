@@ -1,4 +1,5 @@
-import type { AppState, Exercise, ExerciseLog, SetLog, WorkoutDay } from './types'
+import { PROGRAM } from './program'
+import type { AppState, Exercise, ExerciseLog, SessionHistory, SetLog, WorkoutDay } from './types'
 
 export const emptyState = (): AppState => ({ version: 1, logs: {}, baseline: {}, history: [] })
 export const emptySet = (): SetLog => ({ weight: '', reps: '', done: false })
@@ -12,32 +13,70 @@ export function toggleSet(set: SetLog, ghost: SetLog | undefined): SetLog {
   return { weight: set.weight || ghost?.weight || '', reps: set.reps || ghost?.reps || '', done: true }
 }
 
+const hasData = (s: SetLog) => s.done || !!s.weight || !!s.reps
+export const loggedSets = (sets: SetLog[]) => sets.filter(hasData)
+
+const asTargets = (sets: SetLog[], old: SetLog[] = []): SetLog[] =>
+  sets.map((s, i) => ({ weight: s.weight || old[i]?.weight || '', reps: s.reps || old[i]?.reps || '', done: false }))
+
+const sameDate = (iso: string, date: Date) => new Date(iso).toDateString() === date.toDateString()
+
+/** One session per workout per date: completing again updates it. */
 export function completeSession(state: AppState, day: WorkoutDay, now: Date): AppState {
-  const exercises = day.blocks
+  const logged = day.blocks
     .flatMap((b) => b.exercises)
-    .map((ex) => {
-      const log = logFor(state, ex)
-      return { name: ex.name, note: log.note, sets: log.sets.filter((s) => s.done || s.weight || s.reps) }
-    })
-    .filter((e) => e.sets.length > 0)
-  if (exercises.length === 0) return state
+    .map((ex) => ({ ex, log: logFor(state, ex) }))
+    .filter(({ log }) => log.sets.some(hasData))
+  if (logged.length === 0) return state
+  const existing = state.history.find((h) => h.dayId === day.id && sameDate(h.completedAt, now))
   const session = {
-    id: `${day.id}-${now.getTime()}`, completedAt: now.toISOString(),
-    dayId: day.id, dayName: day.name, exercises,
+    id: existing?.id ?? `${day.id}-${now.getTime()}`, completedAt: now.toISOString(),
+    dayId: day.id, dayName: day.name,
+    exercises: logged.map(({ ex, log }) => ({ id: ex.id, name: ex.name, note: log.note, sets: log.sets })),
   }
-  return { ...state, history: [session, ...state.history] }
+  const logs = { ...state.logs }
+  const baseline = { ...state.baseline }
+  for (const { ex, log } of logged) {
+    logs[ex.id] = { ...log, doneOn: now.toDateString() }
+    baseline[ex.id] = asTargets(log.sets, baseline[ex.id])
+  }
+  return { ...state, logs, baseline, history: [session, ...state.history.filter((h) => h !== existing)] }
 }
+
+/** Clears entries saved on an earlier date, so last time's numbers show as targets. */
+export function rollOver(state: AppState, now: Date): AppState {
+  const stale = Object.entries(state.logs).filter(([, l]) => l.doneOn && l.doneOn !== now.toDateString())
+  if (stale.length === 0) return state
+  const logs = { ...state.logs }
+  for (const [id, log] of stale) logs[id] = { note: log.note, sets: log.sets.map(emptySet) }
+  return { ...state, logs }
+}
+
+/** Saves a correction. If it is that workout's latest session, targets follow it. */
+export function editSession(state: AppState, edited: SessionHistory): AppState {
+  const history = state.history.map((h) => (h.id === edited.id ? edited : h))
+  if (history.find((h) => h.dayId === edited.dayId)?.id !== edited.id) return { ...state, history }
+  const logs = { ...state.logs }
+  const baseline = { ...state.baseline }
+  const date = new Date(edited.completedAt).toDateString()
+  for (const e of edited.exercises) {
+    const id = e.id ?? PROGRAM.flatMap((d) => d.blocks.flatMap((b) => b.exercises)).find((x) => x.name === e.name)?.id
+    if (!id) continue
+    baseline[id] = asTargets(e.sets)
+    if (logs[id]?.doneOn === date) logs[id] = { ...logs[id], note: e.note, sets: e.sets }
+  }
+  return { ...state, history, logs, baseline }
+}
+
+export const deleteSession = (state: AppState, id: string): AppState =>
+  ({ ...state, history: state.history.filter((h) => h.id !== id) })
 
 /** Clears entries and checkboxes; logged values become the new targets. Notes and set counts stay. */
 export function startNewWeek(state: AppState): AppState {
   const baseline = { ...state.baseline }
   const logs: AppState['logs'] = {}
   for (const [id, log] of Object.entries(state.logs)) {
-    baseline[id] = log.sets.map((s, i) => ({
-      weight: s.weight || baseline[id]?.[i]?.weight || '',
-      reps: s.reps || baseline[id]?.[i]?.reps || '',
-      done: false,
-    }))
+    baseline[id] = asTargets(log.sets, baseline[id])
     logs[id] = { note: log.note, sets: log.sets.map(emptySet) }
   }
   return { ...state, logs, baseline }

@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Copy, Download, Upload } from 'lucide-react'
-import { parseBackup } from './logic'
+import SessionCard from './SessionCard'
+import { deleteSession, editSession, parseBackup, rollOver } from './logic'
 import type { AppState } from './types'
 
 const btn = 'flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-card px-3 font-semibold'
 
-export default function History({ state, onImport }: { state: AppState; onImport: (s: AppState) => void }) {
+export default function History({ state, update }: { state: AppState; update: (fn: (s: AppState) => AppState) => void }) {
   const [pending, setPending] = useState<AppState | null>(null)
   const [message, setMessage] = useState('')
 
@@ -47,26 +48,16 @@ export default function History({ state, onImport }: { state: AppState; onImport
       </div>
       <button className={`${btn} w-full`} onClick={() => void copyJson()}><Copy size={18} />Copy backup</button>
       {pending && (
-        <button className={`${btn} w-full border-pink text-pink`} onClick={() => { onImport(pending); setPending(null); setMessage('Backup restored.') }}>
+        <button className={`${btn} w-full border-pink text-pink`} onClick={() => { update(() => rollOver(pending, new Date())); setPending(null); setMessage('Backup restored.') }}>
           Replace current data with backup ({pending.history.length} sessions)
         </button>
       )}
       {message && <p role="status" className="text-sm text-cyan">{message}</p>}
       {state.history.length === 0 && <p className="py-8 text-center text-slate-500">No completed sessions yet.</p>}
       {state.history.map((s) => (
-        <details key={s.id} className="rounded-2xl border border-line bg-card p-3">
-          <summary className="min-h-11 cursor-pointer">
-            <span className="font-bold">{s.dayName}</span>
-            <span className="block text-sm text-slate-400">{new Date(s.completedAt).toLocaleString()}</span>
-          </summary>
-          {s.exercises.map((e) => (
-            <div key={e.name} className="mt-2 text-sm">
-              <div className="font-semibold">{e.name}</div>
-              <div className="text-slate-400">{e.sets.map((x) => [x.weight && `${x.weight} lb`, x.reps].filter(Boolean).join(' × ') || '✓').join(' · ')}</div>
-              {e.note && <div className="text-slate-500">{e.note}</div>}
-            </div>
-          ))}
-        </details>
+        <SessionCard key={s.id} session={s}
+          onSave={(edited) => update((st) => editSession(st, edited))}
+          onDelete={() => update((st) => deleteSession(st, s.id))} />
       ))}
     </section>
   )

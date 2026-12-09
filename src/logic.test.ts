@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { completeSession, emptyState, parseBackup, startNewWeek, toggleSet } from './logic'
+import { completeSession, deleteSession, editSession, emptyState, parseBackup, rollOver, startNewWeek, toggleSet } from './logic'
 import { PROGRAM, dayForDate } from './program'
 import { intervalPlan, position } from './timer'
 
@@ -31,6 +31,38 @@ describe('logging', () => {
   it('round-trips a backup and rejects bad files', () => {
     expect(parseBackup(JSON.stringify(logged))).toEqual(logged)
     expect(() => parseBackup('{"version":1,"logs":{"a":{}},"baseline":{},"history":[]}')).toThrow()
+  })
+})
+
+describe('sessions', () => {
+  const tue = new Date(2026, 11, 8, 19)
+  const nextTue = new Date(2026, 11, 15, 19)
+  const start = { ...emptyState(), logs: { 'd1-dips': { note: '', sets: [{ weight: '', reps: '12', done: true }] } } }
+  const done = completeSession(start, PROGRAM[0], tue)
+
+  it('updates instead of duplicating on the same date', () => {
+    const again = completeSession(done, PROGRAM[0], new Date(2026, 11, 8, 20))
+    expect(again.history).toHaveLength(1)
+    expect(again.history[0].id).toBe(done.history[0].id)
+  })
+  it('keeps entries today and shows them as targets next time', () => {
+    expect(rollOver(done, tue)).toBe(done)
+    const later = rollOver(done, nextTue)
+    expect(later.logs['d1-dips'].sets[0]).toEqual({ weight: '', reps: '', done: false })
+    expect(later.baseline['d1-dips'][0].reps).toBe('12')
+  })
+  it('never clears entries that were not saved', () => {
+    expect(rollOver(start, nextTue)).toBe(start)
+  })
+  it('carries a correction to entries and targets', () => {
+    const session = done.history[0]
+    const edited = editSession(done, { ...session, exercises: [{ ...session.exercises[0], sets: [{ weight: '', reps: '10', done: true }] }] })
+    expect(edited.history[0].exercises[0].sets[0].reps).toBe('10')
+    expect(edited.logs['d1-dips'].sets[0].reps).toBe('10')
+    expect(edited.baseline['d1-dips'][0].reps).toBe('10')
+  })
+  it('deletes a session', () => {
+    expect(deleteSession(done, done.history[0].id).history).toHaveLength(0)
   })
 })
 
