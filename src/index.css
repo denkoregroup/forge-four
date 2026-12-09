@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #090a10;
+  --color-bg2: #0f111a;
+  --color-card: #161926;
+  --color-line: #252a3d;
+  --color-cyan: #00f0ff;
+  --color-purple: #9d4edd;
+  --color-pink: #ff2a85;
+}
+
+:root { color-scheme: dark; }
+body { background: var(--color-bg); color: #e8eaf4; -webkit-tap-highlight-color: transparent; }
+button, input { touch-action: manipulation; }
+input { font-size: 16px; } /* stops iOS zoom-on-focus */
