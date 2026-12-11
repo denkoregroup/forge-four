@@ -23,15 +23,15 @@ Four-day program with cool-downs, set logging, rest and round timers, history, n
 2. [Deploy to a permanent address (#2)](https://github.com/denkoregroup/forge-four/issues/2)
 3. [Fix logging gaps (#5)](https://github.com/denkoregroup/forge-four/issues/5)
 4. [Set a goal and training level (#18)](https://github.com/denkoregroup/forge-four/issues/18)
-5. [Suggest safe next targets (#19)](https://github.com/denkoregroup/forge-four/issues/19)
-6. [Show progress for each exercise (#20)](https://github.com/denkoregroup/forge-four/issues/20)
-7. [Improve the look and feel (#6)](https://github.com/denkoregroup/forge-four/issues/6)
-8. [Install on the phone and work offline (#3)](https://github.com/denkoregroup/forge-four/issues/3)
-9. [Check timers on the real phone (#4)](https://github.com/denkoregroup/forge-four/issues/4)
-10. [Sync to the cloud (#7)](https://github.com/denkoregroup/forge-four/issues/7)
-11. [Add invite-only accounts (#13)](https://github.com/denkoregroup/forge-four/issues/13)
-12. [Give each account its own program (#14)](https://github.com/denkoregroup/forge-four/issues/14)
+5. [Suggest program adjustments from logged sessions (#44)](https://github.com/denkoregroup/forge-four/issues/44)
+6. [Suggest safe next targets (#19)](https://github.com/denkoregroup/forge-four/issues/19)
+7. [Show progress for each exercise (#20)](https://github.com/denkoregroup/forge-four/issues/20)
+8. [Improve the look and feel (#6)](https://github.com/denkoregroup/forge-four/issues/6)
+9. [Install on the phone and work offline (#3)](https://github.com/denkoregroup/forge-four/issues/3)
+10. [Check timers on the real phone (#4)](https://github.com/denkoregroup/forge-four/issues/4)
+11. [Sync to the cloud (#7)](https://github.com/denkoregroup/forge-four/issues/7)
+12. [Add invite-only accounts (#13)](https://github.com/denkoregroup/forge-four/issues/13)
+13. [Give each account its own program (#14)](https://github.com/denkoregroup/forge-four/issues/14)
 
 ## Backlog
 - Coach chat inside the app (#15), optional since plans can be made in a Claude session
-- Edit the program inside the app
