@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Check, ChevronUp, Minus, Plus, StickyNote } from 'lucide-react'
 import Picker from './Picker'
 import { emptySet, setReps, toggleSet } from './logic'
-import { repPicks, weightPicks } from './picks'
+import { repPicks } from './picks'
 import type { BlockKind, Exercise, ExerciseLog, SetLog } from './types'
 
 interface Props {
@@ -102,7 +102,7 @@ export default function ExerciseCard({ exercise, kind, log, ghost, onChange }: P
             </button>
             {open?.set === i && (open.key === 'reps' || showWeight) && (
               <Picker label={`${exercise.name} set ${i + 1} ${open.key}`} value={set[open.key]} from={ghost[i]?.[open.key] || log.sets[i - 1]?.[open.key] || ''}
-                picks={open.key === 'reps' ? repPicks(exercise.target) : weightPicks(ghost[i]?.weight || log.sets[i - 1]?.weight || '')}
+                picks={open.key === 'reps' ? repPicks(exercise.target) : []} strip={open.key === 'weight'}
                 step={open.key === 'reps' ? 1 : 2.5} onChange={(v) => onChange({ ...log, sets: log.sets.map((s, j) => (j !== i ? s : open.key === 'reps' ? setReps(s, v) : { ...s, weight: v })) })} onClose={() => setOpen(null)} />
             )}
           </div>
