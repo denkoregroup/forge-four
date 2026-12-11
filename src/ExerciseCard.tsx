@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Check, Minus, Plus, StickyNote } from 'lucide-react'
+import { Check, ChevronUp, Minus, Plus, StickyNote } from 'lucide-react'
 import Picker from './Picker'
-import { emptySet, toggleSet } from './logic'
+import { emptySet, setReps, toggleSet } from './logic'
 import { repPicks, weightPicks } from './picks'
 import type { BlockKind, Exercise, ExerciseLog, SetLog } from './types'
 
@@ -41,12 +41,13 @@ export default function ExerciseCard({ exercise, kind, log, ghost, onChange }: P
   }
   const badge = kind === 'skill' ? 'bg-purple/20 text-purple' : kind === 'conditioning' ? 'bg-pink/20 text-pink' : ''
 
-  if (allDone && !expanded) {
+  // Don't fold the card away while a picker is open, or typing would be cut off.
+  if (allDone && !expanded && !open) {
     return (
       <article>
         <button onClick={() => setExpanded(true)} className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-cyan/40 bg-cyan/5 px-3 text-left">
           <Check className="shrink-0 text-cyan" strokeWidth={3} />
-          <span className="flex-1 font-semibold">{exercise.name}</span>
+          <span className="flex-1 font-semibold">{log.choice ?? exercise.name}</span>
           <span className="text-sm text-slate-400">{log.sets.length}/{log.sets.length}</span>
         </button>
       </article>
@@ -55,11 +56,30 @@ export default function ExerciseCard({ exercise, kind, log, ghost, onChange }: P
 
   return (
     <article className="rounded-2xl border border-line bg-card p-3">
-      <h3 className="font-bold leading-snug">{exercise.name}</h3>
+      {allDone ? (
+        <button aria-label={`Collapse ${exercise.name}`} onClick={() => { setOpen(null); setExpanded(false) }}
+          className="flex min-h-11 w-full items-center gap-2 text-left">
+          <h3 className="flex-1 font-bold leading-snug">{exercise.name}</h3>
+          <ChevronUp className="shrink-0 text-slate-400" />
+        </button>
+      ) : (
+        <h3 className="font-bold leading-snug">{exercise.name}</h3>
+      )}
       <p className="mb-2 text-sm text-slate-400">
         {badge && <span className={`mr-2 rounded px-1.5 py-0.5 text-[11px] font-bold uppercase ${badge}`}>{kind}</span>}
         {exercise.target}
       </p>
+      {exercise.options && (
+        <div role="group" aria-label={`${exercise.name} option`} className="mb-2 flex flex-wrap gap-2">
+          {exercise.options.map((o) => {
+            const chosen = log.choice === o
+            return (
+              <button key={o} aria-pressed={chosen} onClick={() => onChange({ ...log, choice: chosen ? undefined : o })}
+                className={`min-h-11 rounded-xl border px-3 text-sm font-semibold active:scale-95 ${chosen ? 'border-cyan bg-cyan text-bg' : 'border-line bg-bg text-slate-300'}`}>{o}</button>
+            )
+          })}
+        </div>
+      )}
       <div className={`grid ${cols} items-center gap-2`}>
         <span className="text-[11px] text-slate-500">Set</span>
         {showWeight && <span className="text-center text-[11px] text-slate-500">{exercise.bodyweight ? 'Added (lbs)' : 'Weight (lbs)'}</span>}
@@ -75,7 +95,7 @@ export default function ExerciseCard({ exercise, kind, log, ghost, onChange }: P
                 if (!set.done) navigator.vibrate?.(30)
                 setOpen(null)
                 setExpanded(false)
-                setAt(i, toggleSet(set, ghost[i]))
+                setAt(i, toggleSet(set, ghost[i], log.sets[i - 1]))
               }}
               className={`flex size-11 items-center justify-center rounded-xl border transition active:scale-90 ${set.done ? 'border-cyan bg-cyan text-bg shadow-[0_0_14px] shadow-cyan/50' : 'border-line text-slate-600'}`}>
               <Check strokeWidth={3} />
@@ -83,7 +103,7 @@ export default function ExerciseCard({ exercise, kind, log, ghost, onChange }: P
             {open?.set === i && (open.key === 'reps' || showWeight) && (
               <Picker label={`${exercise.name} set ${i + 1} ${open.key}`} value={set[open.key]} from={ghost[i]?.[open.key] || log.sets[i - 1]?.[open.key] || ''}
                 picks={open.key === 'reps' ? repPicks(exercise.target) : weightPicks(ghost[i]?.weight || log.sets[i - 1]?.weight || '')}
-                step={open.key === 'reps' ? 1 : 2.5} onChange={(v) => setAt(i, { [open.key]: v })} />
+                step={open.key === 'reps' ? 1 : 2.5} onChange={(v) => onChange({ ...log, sets: log.sets.map((s, j) => (j !== i ? s : open.key === 'reps' ? setReps(s, v) : { ...s, weight: v })) })} onClose={() => setOpen(null)} />
             )}
           </div>
         ))}

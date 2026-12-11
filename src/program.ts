@@ -11,7 +11,7 @@ const cooldown = (day: string, target: string): WorkoutBlock => ({
 
 const bw = (...args: Parameters<typeof ex>): Exercise => ({ ...ex(...args), bodyweight: true })
 
-export const PROGRAM: WorkoutDay[] = [
+const DAYS: WorkoutDay[] = [
   {
     id: 'd1', weekday: 2, label: 'Tue', name: 'Upper Push',
     blocks: [
@@ -77,6 +77,32 @@ export const PROGRAM: WorkoutDay[] = [
     ],
   },
 ]
+
+/** Either/or exercises: tap which one you did. */
+const OPTIONS: Record<string, string[]> = {
+  'd1-pike': ['Pike Push-Ups', 'Wall Handstand Holds'],
+  'd2-c2b': ['Chest-to-Bar Pull-Ups', 'Banded Muscle-Up Transitions'],
+  'd2-hang': ['False-Grip Dead Hangs', 'Scapular Pulls'],
+  'd2-pullup': ['Weighted Pull-Ups', 'Heavy Lat Pulldowns'],
+  'd2-row': ['Chest-Supported Row', 'Seated Cable Row'],
+  'd2-face': ['Face Pulls', 'Rear Delt Flyes'],
+  'd2-curl': ['Incline Dumbbell Curls', 'Hammer Curls'],
+  'd3-squat': ['Hack Squat', 'Smith Squat', 'Goblet Squat'],
+  'd3-lunge': ['Walking Lunges', 'Bulgarian Split Squats'],
+  'd4-box': ['Boxing', 'Heavy Bag', 'Shadowboxing'],
+  'd4-row': ['Pull-Ups', 'Inverted Rows'],
+  'd4-back': ['Back Extensions', 'Glute Bridges'],
+  'd4-abs': ['Hanging Knee Raises', 'Hanging Leg Raises', 'Ab Wheel'],
+  'd4-zone2': ['Zone 2 Run', 'Incline Walk'],
+}
+
+export const PROGRAM: WorkoutDay[] = DAYS.map((d) => ({
+  ...d,
+  blocks: d.blocks.map((b) => ({
+    ...b,
+    exercises: b.exercises.map((e) => (OPTIONS[e.id] ? { ...e, options: OPTIONS[e.id] } : e)),
+  })),
+}))
 
 /** Today's workout, or the next scheduled one. */
 export function dayForDate(date: Date): WorkoutDay {

@@ -7,10 +7,17 @@ export const emptySet = (): SetLog => ({ weight: '', reps: '', done: false })
 export const logFor = (state: AppState, ex: Exercise): ExerciseLog =>
   state.logs[ex.id] ?? { sets: Array.from({ length: ex.sets }, emptySet), note: '' }
 
-/** Checking off an empty field accepts last time's value. */
-export function toggleSet(set: SetLog, ghost: SetLog | undefined): SetLog {
+/** Entering reps (or time) is what marks a set done; clearing them unmarks it. */
+export const setReps = (set: SetLog, reps: string): SetLog => ({ ...set, reps, done: reps.trim() !== '' })
+
+/** Checking off an empty field accepts last time's value, or the set above it if there is no history. */
+export function toggleSet(set: SetLog, ghost: SetLog | undefined, previous?: SetLog): SetLog {
   if (set.done) return { ...set, done: false }
-  return { weight: set.weight || ghost?.weight || '', reps: set.reps || ghost?.reps || '', done: true }
+  return {
+    weight: set.weight || ghost?.weight || previous?.weight || '',
+    reps: set.reps || ghost?.reps || previous?.reps || '',
+    done: true,
+  }
 }
 
 const hasData = (s: SetLog) => s.done || !!s.weight || !!s.reps
@@ -32,7 +39,7 @@ export function completeSession(state: AppState, day: WorkoutDay, now: Date): Ap
   const session = {
     id: existing?.id ?? `${day.id}-${now.getTime()}`, completedAt: now.toISOString(),
     dayId: day.id, dayName: day.name,
-    exercises: logged.map(({ ex, log }) => ({ id: ex.id, name: ex.name, note: log.note, sets: log.sets })),
+    exercises: logged.map(({ ex, log }) => ({ id: ex.id, name: ex.name, choice: log.choice, note: log.note, sets: log.sets })),
   }
   const logs = { ...state.logs }
   const baseline = { ...state.baseline }
@@ -63,7 +70,7 @@ export function editSession(state: AppState, edited: SessionHistory): AppState {
     const id = e.id ?? PROGRAM.flatMap((d) => d.blocks.flatMap((b) => b.exercises)).find((x) => x.name === e.name)?.id
     if (!id) continue
     baseline[id] = asTargets(e.sets)
-    if (logs[id]?.doneOn === date) logs[id] = { ...logs[id], note: e.note, sets: e.sets }
+    if (logs[id]?.doneOn === date) logs[id] = { ...logs[id], note: e.note, sets: e.sets, choice: e.choice }
   }
   return { ...state, history, logs, baseline }
 }
@@ -86,16 +93,19 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 const isSets = (v: unknown) =>
   Array.isArray(v) && v.every((s) => isObject(s) && typeof s.weight === 'string' && typeof s.reps === 'string')
 
+// Older backups have no choice, so it is optional.
+const isChoice = (v: unknown) => v === undefined || typeof v === 'string'
+
 /** Rejects files that would crash the app, since an import is saved immediately. */
 export function parseBackup(text: string): AppState {
   const data: unknown = JSON.parse(text)
   const ok =
     isObject(data) && data.version === 1 &&
-    isObject(data.logs) && Object.values(data.logs).every((l) => isObject(l) && isSets(l.sets)) &&
+    isObject(data.logs) && Object.values(data.logs).every((l) => isObject(l) && isSets(l.sets) && isChoice(l.choice)) &&
     isObject(data.baseline) && Object.values(data.baseline).every(isSets) &&
     Array.isArray(data.history) && data.history.every((h) =>
       isObject(h) && typeof h.completedAt === 'string' && Array.isArray(h.exercises) &&
-      h.exercises.every((e) => isObject(e) && isSets(e.sets)))
+      h.exercises.every((e) => isObject(e) && isSets(e.sets) && isChoice(e.choice)))
   if (!ok) throw new Error('Not a Forge Four backup')
   return data as unknown as AppState
 }

@@ -8,17 +8,19 @@ interface Props {
   picks: number[]
   step: number
   onChange: (v: string) => void
+  /** called after a quick pick is tapped, so the picker can close */
+  onClose: () => void
 }
 
 const btn = 'min-h-11 min-w-0 flex-1 rounded-xl border text-sm font-bold active:scale-95'
 
-export default function Picker({ label, value, from, picks, step, onChange }: Props) {
+export default function Picker({ label, value, from, picks, step, onChange, onClose }: Props) {
   const current = value || from
   return (
     <div className="col-span-full space-y-2 rounded-xl border border-cyan/40 bg-bg2 p-2">
       <div className="flex gap-2">
         {picks.map((p) => (
-          <button key={p} onClick={() => onChange(String(p))}
+          <button key={p} onClick={() => { onChange(String(p)); onClose() }}
             className={`${btn} ${value === String(p) ? 'border-cyan bg-cyan text-bg' : 'border-line bg-card'}`}>{p}</button>
         ))}
       </div>
