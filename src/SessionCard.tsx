@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Confirm from './Confirm'
 import { loggedSets } from './logic'
 import type { SessionHistory, SetLog } from './types'
 
@@ -58,13 +59,14 @@ export default function SessionCard({ session, onSave, onDelete }: Props) {
         ) : (
           <>
             <button className={btn} onClick={() => setDraft(session)}>Edit</button>
-            <button className={`${btn} ${confirmDelete ? 'border-ember text-ember' : ''}`} onBlur={() => setConfirmDelete(false)}
-              onClick={() => (confirmDelete ? onDelete() : setConfirmDelete(true))}>
-              {confirmDelete ? 'Tap again to delete' : 'Delete'}
-            </button>
+            <button className={btn} onClick={() => setConfirmDelete(true)}>Delete</button>
           </>
         )}
       </div>
+      {confirmDelete && (
+        <Confirm title={`Delete this ${session.dayName} workout? This can't be undone.`} yes="Delete"
+          onYes={onDelete} onNo={() => setConfirmDelete(false)} />
+      )}
     </details>
   )
 }
