@@ -24,7 +24,7 @@ export default function SessionCard({ session, onSave, onDelete }: Props) {
     <details className="rounded-2xl border border-line bg-card p-3">
       <summary className="min-h-11 cursor-pointer">
         <span className="font-bold">{session.dayName}</span>
-        <span className="block text-sm text-slate-400">{new Date(session.completedAt).toLocaleString()}</span>
+        <span className="block text-sm text-muted">{new Date(session.completedAt).toLocaleString()}</span>
       </summary>
       {(draft ?? session).exercises.map((e, i) => (
         <div key={e.name} className="mt-2 text-sm">
@@ -43,8 +43,8 @@ export default function SessionCard({ session, onSave, onDelete }: Props) {
             </div>
           ) : (
             <>
-              <div className="text-slate-400">{loggedSets(e.sets).map((x) => [x.weight && `${x.weight} lb`, x.reps].filter(Boolean).join(' × ') || '✓').join(' · ')}</div>
-              {e.note && <div className="text-slate-500">{e.note}</div>}
+              <div className="text-muted">{loggedSets(e.sets).map((x) => [x.weight && `${x.weight} lb`, x.reps].filter(Boolean).join(' × ') || '✓').join(' · ')}</div>
+              {e.note && <div className="text-muted">{e.note}</div>}
             </>
           )}
         </div>
@@ -52,13 +52,13 @@ export default function SessionCard({ session, onSave, onDelete }: Props) {
       <div className="mt-3 flex gap-2">
         {draft ? (
           <>
-            <button className={`${btn} bg-cyan text-bg`} onClick={() => { onSave(draft); setDraft(null) }}>Save</button>
+            <button className={`${btn} bg-ember text-bg`} onClick={() => { onSave(draft); setDraft(null) }}>Save</button>
             <button className={btn} onClick={() => setDraft(null)}>Cancel</button>
           </>
         ) : (
           <>
             <button className={btn} onClick={() => setDraft(session)}>Edit</button>
-            <button className={`${btn} ${confirmDelete ? 'border-pink text-pink' : ''}`} onBlur={() => setConfirmDelete(false)}
+            <button className={`${btn} ${confirmDelete ? 'border-ember text-ember' : ''}`} onBlur={() => setConfirmDelete(false)}
               onClick={() => (confirmDelete ? onDelete() : setConfirmDelete(true))}>
               {confirmDelete ? 'Tap again to delete' : 'Delete'}
             </button>

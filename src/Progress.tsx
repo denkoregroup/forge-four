@@ -11,11 +11,11 @@ export default function Progress({ state }: { state: AppState }) {
   return (
     <main className="space-y-4">
       <h2 className="pt-1 text-lg font-bold">Progress</h2>
-      <p className="text-xs text-slate-400"><span className="text-pink">●</span> marks a personal record. Tap a dot to see that session.</p>
-      {state.history.length === 0 && <p className="py-8 text-center text-slate-500">Complete a session to see progress.</p>}
+      <p className="text-xs text-muted"><span className="text-gold">●</span> marks a personal record. Tap a dot to see that session.</p>
+      {state.history.length === 0 && <p className="py-8 text-center text-muted">Complete a session to see progress.</p>}
       {PROGRAM.map((day) => (
         <section key={day.id} className="space-y-2">
-          <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400">{day.name}</h3>
+          <h3 className="text-xs font-bold uppercase tracking-widest text-muted">{day.name}</h3>
           {day.blocks.flatMap((b) => b.exercises).filter(isTracked).map((ex) => {
             const series = exerciseSeries(ex, state.history, PROGRAM_PROFILE)
             const sessions = Math.max(...series.map((s) => s.points.length))
@@ -26,7 +26,7 @@ export default function Progress({ state }: { state: AppState }) {
                 <button className="flex min-h-12 w-full items-center justify-between gap-2 px-3 text-left" aria-expanded={isOpen} aria-label={`${isOpen ? 'Hide' : 'Show'} progress for ${ex.name}`}
                   onClick={() => setOpen(isOpen ? null : ex.id)}>
                   <span className="font-semibold">{ex.name}</span>
-                  <span className="flex shrink-0 items-center gap-2 text-xs text-slate-400">
+                  <span className="flex shrink-0 items-center gap-2 text-xs text-muted">
                     {sessions > 0 ? `${sessions} ${sessions === 1 ? 'session' : 'sessions'}${records ? ` · ${records} PR${records === 1 ? '' : 's'}` : ''}` : 'No data yet'}
                     {isOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                   </span>
@@ -37,7 +37,7 @@ export default function Progress({ state }: { state: AppState }) {
                       const name = s.label ? `${s.label} · ` : ''
                       const lifted = s.unit === 'lb'
                       return s.points.length === 0 ? (
-                        <p key={s.label} className="text-sm text-slate-500">{s.label ? `${s.label}: no sessions yet` : 'No sessions with numbers yet.'}</p>
+                        <p key={s.label} className="text-sm text-muted">{s.label ? `${s.label}: no sessions yet` : 'No sessions with numbers yet.'}</p>
                       ) : (
                         <div key={s.label} className="space-y-2">
                           <ProgressChart title={`${name}${lifted ? 'Top weight' : 'Best set'}`} unit={unitLabel(s.unit)} points={s.points} pick={(p) => p.best} />

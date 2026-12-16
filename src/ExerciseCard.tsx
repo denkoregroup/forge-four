@@ -16,8 +16,8 @@ interface Props {
   onChange: (log: ExerciseLog) => void
 }
 
-const field = 'min-h-11 min-w-0 w-full rounded-xl border border-line bg-bg px-2 text-center text-white placeholder:text-slate-600 focus:border-cyan focus:outline-none'
-const small = 'flex min-h-11 items-center justify-center gap-1 rounded-xl border border-line px-3 text-sm text-slate-300 disabled:opacity-30'
+const field = 'min-h-11 min-w-0 w-full rounded-xl border border-line bg-bg px-2 text-center text-white placeholder:text-muted/60 focus:border-ember focus:outline-none'
+const small = 'flex min-h-11 items-center justify-center gap-1 rounded-xl border border-line px-3 text-sm text-fg/80 disabled:opacity-30'
 
 export default function ExerciseCard({ exercise, kind, log, ghost, suggestion, onChange }: Props) {
   const [showNote, setShowNote] = useState(!!log.note)
@@ -40,21 +40,21 @@ export default function ExerciseCard({ exercise, kind, log, ghost, suggestion, o
     return (
       <button aria-label={`${exercise.name} set ${i + 1} ${label}`} aria-expanded={active}
         onClick={() => setOpen(active ? null : { set: i, key })}
-        className={`${field} font-semibold tabular-nums ${active ? 'border-cyan' : ''} ${value ? '' : '!text-slate-500'}`}>
+        className={`${field} font-semibold tabular-nums ${active ? 'border-ember' : ''} ${value ? '' : '!text-muted'}`}>
         {value || ghost[i]?.[key] || '—'}
       </button>
     )
   }
-  const badge = kind === 'skill' ? 'bg-purple/20 text-purple' : kind === 'conditioning' ? 'bg-pink/20 text-pink' : ''
+  const badge = kind === 'skill' ? 'bg-ember/20 text-ember' : kind === 'conditioning' ? 'bg-ember/20 text-ember' : ''
 
   if (isCollapsed(folded, allDone, !!open)) {
     return (
       <article>
         <button aria-label={`Expand ${exercise.name}`} onClick={() => setFolded(false)}
-          className={`flex min-h-14 w-full items-center gap-3 rounded-2xl border px-3 text-left ${allDone ? 'border-cyan/40 bg-cyan/5' : 'border-line bg-card'}`}>
-          {allDone ? <Check className="shrink-0 text-cyan" strokeWidth={3} /> : <ChevronDown className="shrink-0 text-slate-400" />}
+          className={`flex min-h-14 w-full items-center gap-3 rounded-2xl border px-3 text-left ${allDone ? 'border-done/40 bg-done/5' : 'border-line bg-card'}`}>
+          {allDone ? <Check className="shrink-0 text-done" strokeWidth={3} /> : <ChevronDown className="shrink-0 text-muted" />}
           <span className="flex-1 font-semibold">{log.choice ?? exercise.name}</span>
-          <span className="text-sm text-slate-400">{doneCount}/{log.sets.length}</span>
+          <span className="text-sm text-muted">{doneCount}/{log.sets.length}</span>
         </button>
       </article>
     )
@@ -65,17 +65,17 @@ export default function ExerciseCard({ exercise, kind, log, ghost, suggestion, o
       <button aria-label={`Collapse ${exercise.name}`} onClick={() => { setOpen(null); setFolded(true) }}
         className="flex min-h-11 w-full items-center gap-2 text-left">
         <h3 className="flex-1 font-bold leading-snug">{exercise.name}</h3>
-        <ChevronUp className="shrink-0 text-slate-400" />
+        <ChevronUp className="shrink-0 text-muted" />
       </button>
-      <p className="mb-2 text-sm text-slate-400">
+      <p className="mb-2 text-sm text-muted">
         {badge && <span className={`mr-2 rounded px-1.5 py-0.5 text-[11px] font-bold uppercase ${badge}`}>{kind}</span>}
         {exercise.target}
       </p>
       {suggestion && !log.sets.some((s) => s.weight) && (
         <button aria-label={`Use suggested weight for ${exercise.name}`} onClick={() => onChange(applySuggestion(log, suggestion))}
-          className="mb-2 flex min-h-11 w-full flex-wrap items-center gap-x-2 rounded-xl border border-purple/40 bg-purple/10 px-3 py-1 text-left text-sm">
+          className="mb-2 flex min-h-11 w-full flex-wrap items-center gap-x-2 rounded-xl border border-ember/40 bg-ember/10 px-3 py-1 text-left text-sm">
           <span className="font-bold text-white">Try {suggestion.weight} lb{suggestion.sets ? ` × ${suggestion.sets} sets` : ''}</span>
-          <span className="text-slate-400">{suggestion.reason}</span>
+          <span className="text-muted">{suggestion.reason}</span>
         </button>
       )}
       {exercise.options && (
@@ -84,19 +84,19 @@ export default function ExerciseCard({ exercise, kind, log, ghost, suggestion, o
             const chosen = log.choice === o
             return (
               <button key={o} aria-pressed={chosen} onClick={() => onChange({ ...log, choice: chosen ? undefined : o })}
-                className={`min-h-11 rounded-xl border px-3 text-sm font-semibold active:scale-95 ${chosen ? 'border-cyan bg-cyan text-bg' : 'border-line bg-bg text-slate-300'}`}>{o}</button>
+                className={`min-h-11 rounded-xl border px-3 text-sm font-semibold active:scale-95 ${chosen ? 'border-ember bg-ember text-bg' : 'border-line bg-bg text-fg/80'}`}>{o}</button>
             )
           })}
         </div>
       )}
       <div className={`grid ${cols} items-center gap-2`}>
-        <span className="text-[11px] text-slate-500">Set</span>
-        {showWeight && <span className="text-center text-[11px] text-slate-500">{exercise.bodyweight ? 'Added (lbs)' : 'Weight (lbs)'}</span>}
-        <span className="text-center text-[11px] text-slate-500">Reps / Time</span>
+        <span className="text-[11px] text-muted">Set</span>
+        {showWeight && <span className="text-center text-[11px] text-muted">{exercise.bodyweight ? 'Added (lbs)' : 'Weight (lbs)'}</span>}
+        <span className="text-center text-[11px] text-muted">Reps / Time</span>
         <span />
         {log.sets.map((set, i) => (
           <div key={i} className="contents">
-            <span className="text-sm text-slate-400">{i + 1}</span>
+            <span className="text-sm text-muted">{i + 1}</span>
             {showWeight && cell(i, 'weight', 'weight')}
             {cell(i, 'reps', 'reps or time')}
             <button aria-label={`Complete ${exercise.name} set ${i + 1}`} aria-pressed={set.done}
@@ -106,7 +106,7 @@ export default function ExerciseCard({ exercise, kind, log, ghost, suggestion, o
                 setFolded(null)
                 setAt(i, toggleSet(set, ghost[i], log.sets[i - 1]))
               }}
-              className={`flex size-11 items-center justify-center rounded-xl border transition active:scale-90 ${set.done ? 'border-cyan bg-cyan text-bg shadow-[0_0_14px] shadow-cyan/50' : 'border-line text-slate-600'}`}>
+              className={`flex size-11 items-center justify-center rounded-xl border transition active:scale-90 ${set.done ? 'border-done bg-done text-bg' : 'border-line text-muted/60'}`}>
               <Check strokeWidth={3} />
             </button>
             {open?.set === i && (open.key === 'reps' || showWeight) && (
@@ -120,7 +120,7 @@ export default function ExerciseCard({ exercise, kind, log, ghost, suggestion, o
       <div className="mt-2 flex gap-2">
         <button className={small} onClick={() => onChange({ ...log, sets: [...log.sets, emptySet()] })}><Plus size={16} />Set</button>
         <button className={small} disabled={log.sets.length <= 1} onClick={() => onChange({ ...log, sets: log.sets.slice(0, -1) })}><Minus size={16} />Set</button>
-        <button className={`${small} ml-auto ${log.note ? 'text-cyan' : ''}`} onClick={() => setShowNote(!showNote)}><StickyNote size={16} />Note</button>
+        <button className={`${small} ml-auto ${log.note ? 'text-ember' : ''}`} onClick={() => setShowNote(!showNote)}><StickyNote size={16} />Note</button>
       </div>
       {exercise.bodyweight && !showWeight && (
         <button className={`${small} mt-2 w-full`} onClick={() => setAddLoad(true)}><Plus size={16} />Added weight</button>

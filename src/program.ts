@@ -106,12 +106,3 @@ export const PROGRAM: WorkoutDay[] = DAYS.map((d) => ({
     exercises: b.exercises.map((e) => (OPTIONS[e.id] ? { ...e, options: OPTIONS[e.id] } : e)),
   })),
 }))
-
-/** Today's workout, or the next scheduled one. */
-export function dayForDate(date: Date): WorkoutDay {
-  for (let offset = 0; offset < 7; offset++) {
-    const match = PROGRAM.find((d) => d.weekday === (date.getDay() + offset) % 7)
-    if (match) return match
-  }
-  return PROGRAM[0]
-}

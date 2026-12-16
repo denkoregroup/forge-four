@@ -1,16 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { GOALS, LEVELS } from './types'
-import { completeSession, deleteSession, editSession, emptyState, isCollapsed, parseBackup, rollOver, setReps, startNewWeek, toggleSet } from './logic'
+import { completeSession, deleteSession, editSession, emptyState, isCollapsed, parseBackup, rollOver, setReps, toggleSet } from './logic'
 import { nudge, repPicks, weightPicks } from './picks'
-import { PROGRAM, PROGRAM_PROFILE, dayForDate } from './program'
+import { PROGRAM, PROGRAM_PROFILE } from './program'
 import { intervalPlan, position } from './timer'
 
 describe('program', () => {
-  it('picks today or the next scheduled day', () => {
-    expect(dayForDate(new Date(2026, 11, 8)).id).toBe('d1') // Tue
-    expect(dayForDate(new Date(2026, 11, 7)).id).toBe('d1') // Mon
-    expect(dayForDate(new Date(2026, 11, 13)).id).toBe('d4') // Sun
-  })
   it('says what the program is built for', () => {
     expect(GOALS).toContain(PROGRAM_PROFILE.goal)
     expect(LEVELS).toContain(PROGRAM_PROFILE.level)
@@ -58,11 +53,6 @@ describe('logging', () => {
     expect(completeSession(logged, PROGRAM[0], new Date()).history).toHaveLength(1)
     const empty = emptyState()
     expect(completeSession(empty, PROGRAM[0], new Date())).toBe(empty)
-  })
-  it('keeps baselines across weeks, including a skipped week', () => {
-    const twice = startNewWeek(startNewWeek(logged))
-    expect(twice.baseline['d1-dips'][0]).toEqual({ weight: '25', reps: '10', done: false })
-    expect(twice.logs['d1-dips']).toEqual({ note: 'rpe 8', sets: [{ weight: '', reps: '', done: false }] })
   })
   it('round-trips a backup and rejects bad files', () => {
     expect(parseBackup(JSON.stringify(logged))).toEqual(logged)

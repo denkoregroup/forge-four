@@ -127,18 +127,18 @@ export default function TimerBar() {
   const work = pos?.segment.phase === 'WORK'
 
   return (
-    <div className={`fixed inset-x-0 bottom-0 z-10 border-t border-line bg-bg2/95 backdrop-blur pb-[env(safe-area-inset-bottom)] ${flash ? 'animate-pulse bg-cyan/30' : ''}`}>
+    <div className={`fixed inset-x-0 bottom-0 z-10 border-t border-line bg-bg2/95 backdrop-blur pb-[env(safe-area-inset-bottom)] ${flash ? 'animate-pulse bg-ember/30' : ''}`}>
       <div className="mx-auto max-w-xl p-3">
         {pos && timer ? (
           <div className="flex items-center gap-3">
             <div className="flex-1">
-              <div className={`text-xs font-bold tracking-widest ${work ? 'text-pink' : 'text-cyan'}`}>
+              <div className={`text-xs font-bold tracking-widest ${work ? 'text-ember' : 'text-ember'}`}>
                 {isRounds ? `${pos.segment.phase} · ROUND ${pos.segment.round}/${timer.plan.at(-1)!.round}` : 'REST'}
                 {timer.pausedAt ? ' · PAUSED' : ''}
               </div>
-              <div role="timer" className={`text-5xl font-black tabular-nums ${work ? 'text-pink' : 'text-cyan'}`}>{clock(pos.remaining)}</div>
+              <div role="timer" className={`text-5xl font-black tabular-nums ${work ? 'text-ember' : 'text-ember'}`}>{clock(pos.remaining)}</div>
             </div>
-            <button className={`${btn} size-14 bg-cyan text-bg`} onClick={togglePause} aria-label={timer.pausedAt ? 'Resume' : 'Pause'}>
+            <button className={`${btn} size-14 bg-ember text-bg`} onClick={togglePause} aria-label={timer.pausedAt ? 'Resume' : 'Pause'}>
               {timer.pausedAt ? <Play className="mx-auto" /> : <Pause className="mx-auto" />}
             </button>
             <button className={`${btn} size-14`} onClick={() => setTimer(null)} aria-label="Stop timer">
@@ -149,11 +149,11 @@ export default function TimerBar() {
           <>
             <div className="mb-2 flex gap-2">
               {(['rest', 'rounds'] as const).map((m) => (
-                <button key={m} onClick={() => setMode(m)} className={`${btn} flex-1 ${mode === m ? 'border-cyan text-cyan' : 'text-slate-400'}`}>
+                <button key={m} onClick={() => setMode(m)} className={`${btn} flex-1 ${mode === m ? 'border-ember text-ember' : 'text-muted'}`}>
                   {m === 'rest' ? 'Rest timer' : 'Round timer'}
                 </button>
               ))}
-              {flash && <span className="self-center font-bold text-cyan">Done!</span>}
+              {flash && <span className="self-center font-bold text-ember">Done!</span>}
             </div>
             {mode === 'rest' ? (
               <div className="grid grid-cols-4 gap-2">
@@ -169,13 +169,13 @@ export default function TimerBar() {
                 </div>
                 <div className="flex items-end gap-2">
                   {([['work', 'Work (s)'], ['rest', 'Rest (s)'], ['rounds', 'Rounds']] as const).map(([k, label]) => (
-                    <label key={k} className="min-w-0 flex-1 text-[11px] text-slate-400">
+                    <label key={k} className="min-w-0 flex-1 text-[11px] text-muted">
                       {label}
                       <input inputMode="numeric" value={custom[k]} onChange={(e) => setCustom({ ...custom, [k]: e.target.value.replace(/\D/g, '').slice(0, 4) })}
                         className="min-h-11 w-full rounded-xl border border-line bg-bg text-center text-white" />
                     </label>
                   ))}
-                  <button className={`${btn} bg-cyan text-bg`}
+                  <button className={`${btn} bg-ember text-bg`}
                     onClick={() => Number(custom.work) > 0 && start(intervalPlan(Number(custom.work), Number(custom.rest), Math.min(Number(custom.rounds), 50)))}>
                     Start
                   </button>
