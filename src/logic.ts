@@ -94,6 +94,7 @@ export function parseBackup(text: string): AppState {
   const ok =
     isObject(data) && data.version === 1 &&
     isObject(data.logs) && Object.values(data.logs).every((l) => isObject(l) && isSets(l.sets) && isChoice(l.choice)) &&
+    (data.boxing === undefined || (Array.isArray(data.boxing) && data.boxing.every((d) => typeof d === 'string'))) &&
     isObject(data.baseline) && Object.values(data.baseline).every(isSets) &&
     Array.isArray(data.history) && data.history.every((h) =>
       isObject(h) && typeof h.completedAt === 'string' && Array.isArray(h.exercises) &&

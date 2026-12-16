@@ -5,6 +5,7 @@ import History from './History'
 import Home from './Home'
 import Progress from './Progress'
 import TimerBar from './TimerBar'
+import { toggleBoxing } from './calendar'
 import { completeSession, logFor } from './logic'
 import { PROGRAM, PROGRAM_PROFILE } from './program'
 import { suggest } from './progression'
@@ -42,9 +43,9 @@ export default function App() {
         <div className="mb-2 flex items-center justify-between">
           <h1 className="font-display whitespace-nowrap text-2xl uppercase">Forge <span className="text-ember">Four</span></h1>
           <div className="flex gap-2">
-            {view === 'home' || view === 'workout' ? (
+            {view === 'home' ? null : view === 'workout' ? (
               <>
-                {view === 'workout' && <button className="flex min-h-11 items-center gap-1 rounded-xl border border-line px-3 text-sm" aria-label="This week" onClick={() => setView('home')}><CalendarDays size={16} /></button>}
+                <button className="flex min-h-11 items-center gap-1 rounded-xl border border-line px-3 text-sm" aria-label="Calendar" onClick={() => setView('home')}><CalendarDays size={16} /></button>
                 <button className="flex min-h-11 items-center gap-1 rounded-xl border border-line px-3 text-sm" onClick={() => setView('progress')}><TrendingUp size={16} />Progress</button>
                 <button className="flex min-h-11 items-center gap-1 rounded-xl border border-line px-3 text-sm" onClick={() => setView('history')}><HistoryIcon size={16} />History</button>
               </>
@@ -66,7 +67,8 @@ export default function App() {
       {error && <p role="alert" className="my-2 rounded-xl border border-ember p-3 text-ember">{error}</p>}
 
       {view === 'home' ? (
-        <Home history={state.history} onOpen={(id) => { setDayId(id); setView('workout'); window.scrollTo(0, 0) }} />
+        <Home state={state} onOpen={(id) => { setDayId(id); setView('workout'); window.scrollTo(0, 0) }}
+          onBoxing={(key) => update((s) => toggleBoxing(s, key))} onView={(v) => { setView(v); window.scrollTo(0, 0) }} />
       ) : view === 'history' ? (
         <History state={state} update={update} />
       ) : view === 'progress' ? (
@@ -76,7 +78,7 @@ export default function App() {
           <h2 className="pt-1 text-lg font-bold">{day.name}</h2>
           {day.blocks.map((block) => (
             <section key={block.title} className="space-y-3">
-              <h3 className={`text-xs font-bold uppercase tracking-widest ${block.kind === 'strength' ? 'text-muted' : block.kind === 'skill' ? 'text-ember' : 'text-ember'}`}>{block.title}</h3>
+              <h3 className={`text-xs font-bold uppercase tracking-widest ${block.kind === 'strength' ? 'text-muted' : 'text-ember'}`}>{block.title}</h3>
               {block.exercises.map((ex) => (
                 <ExerciseCard key={ex.id} exercise={ex} kind={block.kind} log={logFor(state, ex)} ghost={state.baseline[ex.id] ?? []}
                   suggestion={suggest(ex, state.history, PROGRAM_PROFILE, new Date(), logFor(state, ex).choice)}
@@ -89,7 +91,7 @@ export default function App() {
       )}
 
       {toast && <div role="status" className="fixed inset-x-3 bottom-48 z-20 mx-auto max-w-md rounded-xl border border-ember bg-bg2 p-3 text-center text-ember">{toast}</div>}
-      <TimerBar />
+      <TimerBar hideIdle={view === 'home'} />
     </div>
   )
 }

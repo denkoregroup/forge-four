@@ -40,7 +40,8 @@ function alertUser(times: number) {
 
 const btn = 'min-h-11 rounded-xl border border-line px-3 text-sm font-semibold active:scale-95'
 
-export default function TimerBar() {
+/** `hideIdle` keeps the bar off screens with no sets, unless a timer is already running. */
+export default function TimerBar({ hideIdle }: { hideIdle?: boolean }) {
   const [mode, setMode] = useState<'rest' | 'rounds'>('rest')
   const [timer, setTimer] = useState<Running | null>(read)
   const [now, setNow] = useState(Date.now)
@@ -125,6 +126,8 @@ export default function TimerBar() {
 
   const isRounds = !!timer && timer.plan.some((s) => s.phase === 'WORK')
   const work = pos?.segment.phase === 'WORK'
+
+  if (hideIdle && !timer && !flash) return null
 
   return (
     <div className={`fixed inset-x-0 bottom-0 z-10 border-t border-line bg-bg2/95 backdrop-blur pb-[env(safe-area-inset-bottom)] ${flash ? 'animate-pulse bg-ember/30' : ''}`}>
