@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emptyState, parseBackup } from './logic'
+import { deleteSession, emptyState, parseBackup } from './logic'
 import { PROGRAM } from './program'
 import { SEED_HISTORY, withSeed } from './seed'
 
@@ -17,7 +17,9 @@ describe('withSeed', () => {
   })
 
   it('leaves saved data alone, including after sessions are deleted', () => {
-    const deleted = { ...withSeed(emptyState()), history: [] }
+    const seeded = withSeed(emptyState())
+    const deleted = seeded.history.reduce((state, h) => deleteSession(state, h.id), seeded)
+    expect(deleted.baseline['d2-row']).toEqual([])
     expect(withSeed(deleted)).toBe(deleted)
   })
 })

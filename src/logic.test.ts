@@ -111,3 +111,15 @@ describe('timer', () => {
     expect(position(plan, 5 * 180 + 4 * 60)).toBeNull()
   })
 })
+
+describe('deleting a session', () => {
+  it('takes its targets with it and falls back to the session before', () => {
+    const day = PROGRAM[0]!
+    const id = day.blocks[1]!.exercises[0]!.id
+    const log = (weight: string) => ({ [id]: { sets: [{ weight, reps: '10', done: true }], note: '' } })
+    const first = completeSession({ ...emptyState(), logs: log('30') }, day, new Date(2026, 11, 8))
+    const typo = completeSession({ ...first, logs: log('207') }, day, new Date(2026, 11, 15))
+    expect(typo.baseline[id]?.[0]?.weight).toBe('207')
+    expect(deleteSession(typo, typo.history[0]!.id).baseline[id]?.[0]?.weight).toBe('30')
+  })
+})
