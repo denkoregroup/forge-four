@@ -135,11 +135,11 @@ export default function TimerBar({ hideIdle }: { hideIdle?: boolean }) {
         {pos && timer ? (
           <div className="flex items-center gap-3">
             <div className="flex-1">
-              <div className={`text-xs font-bold tracking-widest ${work ? 'text-ember' : 'text-ember'}`}>
+              <div className={`text-xs font-bold tracking-widest ${work ? 'text-ember' : 'text-done'}`}>
                 {isRounds ? `${pos.segment.phase} · ROUND ${pos.segment.round}/${timer.plan.at(-1)!.round}` : 'REST'}
                 {timer.pausedAt ? ' · PAUSED' : ''}
               </div>
-              <div role="timer" className={`text-5xl font-black tabular-nums ${work ? 'text-ember' : 'text-ember'}`}>{clock(pos.remaining)}</div>
+              <div role="timer" className={`text-5xl font-black tabular-nums ${work ? 'text-ember' : 'text-done'}`}>{clock(pos.remaining)}</div>
             </div>
             <button className={`${btn} size-14 bg-ember text-bg`} onClick={togglePause} aria-label={timer.pausedAt ? 'Resume' : 'Pause'}>
               {timer.pausedAt ? <Play className="mx-auto" /> : <Pause className="mx-auto" />}
