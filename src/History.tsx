@@ -53,7 +53,7 @@ export default function History({ state, update }: { state: AppState; update: (f
         </button>
       )}
       {message && <p role="status" className="text-sm text-ember">{message}</p>}
-      {state.history.length === 0 && <p className="py-8 text-center text-muted">No completed sessions yet.</p>}
+      {state.history.length === 0 && <p className="py-8 text-center text-muted">No workouts yet.</p>}
       {state.history.map((s) => (
         <SessionCard key={s.id} session={s}
           onSave={(edited) => update((st) => editSession(st, edited))}
