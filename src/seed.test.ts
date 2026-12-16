@@ -1,0 +1,23 @@
+import { describe, expect, it } from 'vitest'
+import { emptyState, parseBackup } from './logic'
+import { PROGRAM } from './program'
+import { SEED_HISTORY, withSeed } from './seed'
+
+describe('withSeed', () => {
+  it('fills empty data with a valid backup', () => {
+    const state = withSeed(emptyState())
+    expect(state.history).toHaveLength(2)
+    expect(state.baseline['d2-row']?.[0]).toEqual({ weight: '100', reps: '12', done: false })
+    expect(parseBackup(JSON.stringify(state)).history).toHaveLength(2)
+  })
+
+  it('uses exercise ids that are in the program', () => {
+    const ids = PROGRAM.flatMap((d) => d.blocks.flatMap((b) => b.exercises.map((e) => e.id)))
+    for (const e of SEED_HISTORY.flatMap((h) => h.exercises)) expect(ids).toContain(e.id)
+  })
+
+  it('leaves saved data alone, including after sessions are deleted', () => {
+    const deleted = { ...withSeed(emptyState()), history: [] }
+    expect(withSeed(deleted)).toBe(deleted)
+  })
+})
