@@ -40,13 +40,18 @@ export const SEED_HISTORY: SessionHistory[] = [
 ]
 
 /**
- * Adds the first workouts where nothing has been completed yet. Data with history or targets is left
- * alone, so a deleted or corrected session does not come back.
+ * Adds whichever of the first workouts is missing, one time only, so a session deleted afterwards
+ * does not come back. Saved sessions and targets win over the ones here.
  */
 export function withSeed(state: AppState): AppState {
-  if (state.history.length > 0 || Object.keys(state.baseline).length > 0) return state
-  const baseline = Object.fromEntries(
-    SEED_HISTORY.flatMap((h) => h.exercises).map((e) => [e.id!, e.sets.map((s) => ({ ...s, done: false }))]),
+  if (state.seeded) return state
+  const day = (iso: string) => new Date(iso).toDateString()
+  const missing = SEED_HISTORY.filter(
+    (seed) => !state.history.some((h) => h.dayId === seed.dayId && day(h.completedAt) === day(seed.completedAt)),
   )
-  return { ...state, history: SEED_HISTORY, baseline }
+  const targets = Object.fromEntries(
+    missing.flatMap((h) => h.exercises).map((e) => [e.id!, e.sets.map((s) => ({ ...s, done: false }))]),
+  )
+  const history = [...state.history, ...missing].sort((a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt))
+  return { ...state, history, baseline: { ...targets, ...state.baseline }, seeded: true }
 }

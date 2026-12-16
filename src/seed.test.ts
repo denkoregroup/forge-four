@@ -24,10 +24,18 @@ describe('withSeed', () => {
     }
   })
 
-  it('leaves saved data alone, including after sessions are deleted', () => {
+  it('adds the missing push day beside a saved pull day, keeping what is saved', () => {
+    const pull = SEED_HISTORY[0]!
+    const own = [{ weight: '120', reps: '10', done: false }]
+    const state = withSeed({ ...emptyState(), history: [pull], baseline: { 'd2-row': own } })
+    expect(state.history.map((h) => h.dayId)).toEqual(['d2', 'd1'])
+    expect(state.baseline['d2-row']).toBe(own)
+    expect(state.baseline['d1-incline']?.[0]?.weight).toBe('15')
+  })
+
+  it('runs once, so deleted sessions stay deleted', () => {
     const seeded = withSeed(emptyState())
     const deleted = seeded.history.reduce((state, h) => deleteSession(state, h.id), seeded)
-    expect(deleted.baseline['d2-row']).toEqual([])
     expect(withSeed(deleted)).toBe(deleted)
   })
 })

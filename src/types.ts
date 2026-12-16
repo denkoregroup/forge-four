@@ -71,4 +71,6 @@ export interface AppState {
   history: SessionHistory[]
   /** local dates (YYYY-MM-DD) with a boxing session; absent in older data */
   boxing?: string[]
+  /** the first workouts have been added once; see seed.ts */
+  seeded?: boolean
 }
