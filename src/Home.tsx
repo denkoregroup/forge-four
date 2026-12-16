@@ -5,7 +5,7 @@ import { PROGRAM } from './program'
 import type { AppState, WorkoutDay } from './types'
 
 const summary = (day: WorkoutDay) =>
-  `${day.blocks.flatMap((b) => b.exercises).filter((e) => !e.id.endsWith('-cooldown')).length} exercises, plus cool-down`
+  `${day.blocks.flatMap((b) => b.exercises).filter((e) => !/-(warmup|cooldown)$/.test(e.id)).length} exercises, plus warm-up and cool-down`
 const short = (date: Date) => date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
 const outline = 'flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border-2 px-3 font-semibold'
 
