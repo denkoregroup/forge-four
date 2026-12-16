@@ -81,17 +81,6 @@ export function editSession(state: AppState, edited: SessionHistory): AppState {
 export const deleteSession = (state: AppState, id: string): AppState =>
   ({ ...state, history: state.history.filter((h) => h.id !== id) })
 
-/** Clears entries and checkboxes; logged values become the new targets. Notes and set counts stay. */
-export function startNewWeek(state: AppState): AppState {
-  const baseline = { ...state.baseline }
-  const logs: AppState['logs'] = {}
-  for (const [id, log] of Object.entries(state.logs)) {
-    baseline[id] = asTargets(log.sets, baseline[id])
-    logs[id] = { note: log.note, sets: log.sets.map(emptySet) }
-  }
-  return { ...state, logs, baseline }
-}
-
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const isSets = (v: unknown) =>
   Array.isArray(v) && v.every((s) => isObject(s) && typeof s.weight === 'string' && typeof s.reps === 'string')
@@ -105,6 +94,7 @@ export function parseBackup(text: string): AppState {
   const ok =
     isObject(data) && data.version === 1 &&
     isObject(data.logs) && Object.values(data.logs).every((l) => isObject(l) && isSets(l.sets) && isChoice(l.choice)) &&
+    (data.boxing === undefined || (Array.isArray(data.boxing) && data.boxing.every((d) => typeof d === 'string'))) &&
     isObject(data.baseline) && Object.values(data.baseline).every(isSets) &&
     Array.isArray(data.history) && data.history.every((h) =>
       isObject(h) && typeof h.completedAt === 'string' && Array.isArray(h.exercises) &&

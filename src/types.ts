@@ -69,4 +69,6 @@ export interface AppState {
   /** last logged values, shown as placeholders */
   baseline: Record<string, SetLog[]>
   history: SessionHistory[]
+  /** local dates (YYYY-MM-DD) with a boxing session; absent in older data */
+  boxing?: string[]
 }

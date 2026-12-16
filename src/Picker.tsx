@@ -30,19 +30,19 @@ export default function Picker({ label, value, from, picks, step, strip, onChang
     if (item) el.scrollLeft = item.offsetLeft - el.clientWidth / 2 + item.clientWidth / 2
   }, [])
   return (
-    <div className="col-span-full space-y-2 rounded-xl border border-cyan/40 bg-bg2 p-2">
+    <div className="col-span-full space-y-2 rounded-xl border border-ember/40 bg-bg2 p-2">
       {strip ? (
         <div ref={row} className="flex snap-x gap-2 overflow-x-auto pb-1" aria-label={`${label} weights`}>
           {STRIP.map((w) => (
             <button key={w} data-w={w} onClick={() => { onChange(String(w)); onClose() }}
-              className={`${btn} min-w-14 flex-none snap-center ${value === String(w) ? 'border-cyan bg-cyan text-bg' : 'border-line bg-card'}`}>{w}</button>
+              className={`${btn} min-w-14 flex-none snap-center ${value === String(w) ? 'border-ember bg-ember text-bg' : 'border-line bg-card'}`}>{w}</button>
           ))}
         </div>
       ) : (
       <div className="flex gap-2">
         {picks.map((p) => (
           <button key={p} onClick={() => { onChange(String(p)); onClose() }}
-            className={`${btn} ${value === String(p) ? 'border-cyan bg-cyan text-bg' : 'border-line bg-card'}`}>{p}</button>
+            className={`${btn} ${value === String(p) ? 'border-ember bg-ember text-bg' : 'border-line bg-card'}`}>{p}</button>
         ))}
       </div>
       )}
@@ -53,7 +53,7 @@ export default function Picker({ label, value, from, picks, step, strip, onChang
           onKeyDown={(e) => { if (e.key === 'Enter') { e.currentTarget.blur(); onClose() } }}
           className="min-h-11 w-0 flex-1 rounded-xl border border-line bg-bg text-center text-white" />
         <button className={`${btn} border-line`} onClick={() => onChange(nudge(current, step))}>+{step}</button>
-        <button aria-label="Done" className={`${btn} border-cyan bg-cyan text-bg`}
+        <button aria-label="Done" className={`${btn} border-ember bg-ember text-bg`}
           onClick={() => { (document.activeElement as HTMLElement | null)?.blur(); onClose() }}>Done</button>
       </div>
     </div>
