@@ -9,12 +9,14 @@ import { toggleBoxing } from './calendar'
 import { completeSession, logFor } from './logic'
 import { PROGRAM, PROGRAM_PROFILE } from './program'
 import { suggest } from './progression'
+import { loadScreen, saveScreen, type View } from './screen'
 import { useStore } from './useStore'
 
 export default function App() {
   const { state, update, error } = useStore()
-  const [dayId, setDayId] = useState(PROGRAM[0].id)
-  const [view, setView] = useState<'home' | 'workout' | 'history' | 'progress'>('home')
+  const [saved] = useState(loadScreen)
+  const [dayId, setDayId] = useState(saved.dayId)
+  const [view, setView] = useState<View>(saved.view)
   const [toast, setToast] = useState('')
   const day = PROGRAM.find((d) => d.id === dayId)!
 
@@ -23,6 +25,8 @@ export default function App() {
     const id = setTimeout(() => setToast(''), 3000)
     return () => clearTimeout(id)
   }, [toast])
+
+  useEffect(() => saveScreen({ view, dayId }), [view, dayId])
 
   if (!state) return <p className="p-6">{error || 'Loading…'}</p>
 
