@@ -12,7 +12,7 @@ export default function Progress({ state }: { state: AppState }) {
     <main className="space-y-4">
       <h2 className="pt-1 text-lg font-bold">Progress</h2>
       <p className="text-xs text-muted"><span className="text-gold">●</span> marks a personal record. Tap a dot to see that session.</p>
-      {state.history.length === 0 && <p className="py-8 text-center text-muted">Complete a session to see progress.</p>}
+      {state.history.length === 0 && <p className="py-8 text-center text-muted">Log a workout to see progress.</p>}
       {PROGRAM.map((day) => (
         <section key={day.id} className="space-y-2">
           <h3 className="text-xs font-bold uppercase tracking-widest text-muted">{day.name}</h3>

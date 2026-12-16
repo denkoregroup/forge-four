@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Confirm from './Confirm'
 import { CalendarDays, History as HistoryIcon, TrendingUp, X } from 'lucide-react'
 import ExerciseCard from './ExerciseCard'
 import History from './History'
@@ -6,25 +7,26 @@ import Home from './Home'
 import Progress from './Progress'
 import TimerBar from './TimerBar'
 import { toggleBoxing } from './calendar'
-import { completeSession, logFor } from './logic'
+import { logExercise, logFor, removeToday, rollOver, saveToday, sessionToday, startedToday } from './logic'
 import { PROGRAM, PROGRAM_PROFILE } from './program'
 import { suggest } from './progression'
 import { loadScreen, saveScreen, type View } from './screen'
 import { useStore } from './useStore'
+import type { ExerciseLog } from './types'
+
+interface Undo { id: string; before: ExerciseLog | undefined }
 
 export default function App() {
   const { state, update, error } = useStore()
   const [saved] = useState(loadScreen)
   const [dayId, setDayId] = useState(saved.dayId)
   const [view, setView] = useState<View>(saved.view)
-  const [toast, setToast] = useState('')
+  /** the exercise as it was before the change being asked about */
+  const [undo, setUndo] = useState<Undo | null>(null)
+  const [removing, setRemoving] = useState(false)
+  // Questions wait until the person has finished typing.
+  const [typing, setTyping] = useState(false)
   const day = PROGRAM.find((d) => d.id === dayId)!
-
-  useEffect(() => {
-    if (!toast) return
-    const id = setTimeout(() => setToast(''), 3000)
-    return () => clearTimeout(id)
-  }, [toast])
 
   useEffect(() => saveScreen({ view, dayId }), [view, dayId])
 
@@ -33,12 +35,38 @@ export default function App() {
   const sets = day.blocks.flatMap((b) => b.exercises).flatMap((ex) => logFor(state, ex).sets)
   const doneCount = sets.filter((s) => s.done).length
 
-  const complete = () => {
-    const next = completeSession(state, day, new Date())
-    if (next === state) return setToast('Log at least one set first.')
-    const updated = next.history.length === state.history.length
-    update(() => next)
-    setToast(updated ? 'Session updated.' : 'Session saved to history.')
+  const now = new Date()
+  const today = sessionToday(state, day.id, now)
+  const started = startedToday(state, day, now)
+  const askStart = view === 'workout' && !typing && started && !today
+  const askRemove = view === 'workout' && !typing && removing && !started && !!today
+
+  const change = (id: string, log: ExerciseLog) => {
+    const at = new Date()
+    const before = state.logs[id]
+    if (!started) setUndo({ id, before })
+    // Unchecking the last set asks before the workout goes. Keep the first "before" while they retype.
+    const lastUnchecked = started && !!today && !log.sets.some((s) => s.done)
+    if (lastUnchecked && !removing) setUndo({ id, before })
+    if (lastUnchecked) setRemoving(true)
+    else if (log.sets.some((s) => s.done)) setRemoving(false)
+    update((s) => logExercise(rollOver(s, at), day, id, log, at))
+  }
+
+  const cancel = () => {
+    setRemoving(false)
+    update((s) => {
+      const logs = { ...s.logs }
+      if (undo?.before) logs[undo.id] = undo.before
+      else if (undo) delete logs[undo.id]
+      // Nothing to go back to after a reload, so uncheck today's sets.
+      else for (const ex of day.blocks.flatMap((b) => b.exercises)) {
+        const log = logs[ex.id]
+        if (log?.doneOn === now.toDateString()) logs[ex.id] = { ...log, sets: log.sets.map((x) => ({ ...x, done: false })) }
+      }
+      return { ...s, logs }
+    })
+    setUndo(null)
   }
 
   return (
@@ -71,30 +99,38 @@ export default function App() {
       {error && <p role="alert" className="my-2 rounded-xl border border-ember p-3 text-ember">{error}</p>}
 
       {view === 'home' ? (
-        <Home state={state} onOpen={(id) => { setDayId(id); setView('workout'); window.scrollTo(0, 0) }}
+        <Home state={state} onOpen={(id) => { setDayId(id); setUndo(null); setRemoving(false); setView('workout'); window.scrollTo(0, 0) }}
           onBoxing={(key) => update((s) => toggleBoxing(s, key))} onView={(v) => { setView(v); window.scrollTo(0, 0) }} />
       ) : view === 'history' ? (
         <History state={state} update={update} />
       ) : view === 'progress' ? (
         <Progress state={state} />
       ) : (
-        <main className="space-y-3">
+        <main className="space-y-3" onFocus={(e) => setTyping(e.target instanceof HTMLInputElement)} onBlur={() => setTyping(false)}
+          onClickCapture={(e) => { if (!(e.target instanceof HTMLInputElement)) setTyping(false) }}>
           <h2 className="pt-1 text-lg font-bold">{day.name}</h2>
           {day.blocks.map((block) => (
             <section key={block.title} className="space-y-3">
               <h3 className={`text-xs font-bold uppercase tracking-widest ${block.kind === 'strength' ? 'text-muted' : 'text-ember'}`}>{block.title}</h3>
               {block.exercises.map((ex) => (
                 <ExerciseCard key={ex.id} exercise={ex} kind={block.kind} log={logFor(state, ex)} ghost={state.baseline[ex.id] ?? []}
-                  suggestion={suggest(ex, state.history, PROGRAM_PROFILE, new Date(), logFor(state, ex).choice)}
-                  onChange={(log) => update((s) => ({ ...s, logs: { ...s.logs, [ex.id]: log } }))} />
+                  suggestion={suggest(ex, state.history.filter((h) => h !== today), PROGRAM_PROFILE, now, logFor(state, ex).choice)}
+                  onChange={(log) => change(ex.id, log)} />
               ))}
             </section>
           ))}
-          <button className="min-h-14 w-full rounded-2xl bg-ember text-lg font-black text-bg" onClick={complete}>Complete Session</button>
+          <p className="py-2 text-center text-sm text-muted">{today ? 'Saved as you go.' : 'Your first checked set starts the workout.'}</p>
         </main>
       )}
 
-      {toast && <div role="status" className="fixed inset-x-3 bottom-48 z-20 mx-auto max-w-md rounded-xl border border-ember bg-bg2 p-3 text-center text-ember">{toast}</div>}
+      {askStart && (
+        <Confirm title={`Start today's ${day.name} workout?`} yes="Start" onNo={cancel}
+          onYes={() => { setUndo(null); update((s) => saveToday(s, day, new Date())) }} />
+      )}
+      {askRemove && (
+        <Confirm title={`Remove today's ${day.name} workout?`} yes="Remove" onNo={cancel}
+          onYes={() => { setRemoving(false); setUndo(null); update((s) => removeToday(s, day.id, new Date())) }} />
+      )}
       <TimerBar hideIdle={view === 'home'} />
     </div>
   )

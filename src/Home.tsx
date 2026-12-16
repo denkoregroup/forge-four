@@ -28,7 +28,9 @@ export default function Home({ state, onOpen, onBoxing, onView }: Props) {
   const [picked, setPicked] = useState<string | null>(null)
 
   const today = dateKey(now)
-  const next = PROGRAM.find((d) => d.id === nextWorkout(state.history))!
+  // Today's workout stays on the card until tomorrow.
+  const current = lastInRotation(state.history.filter((h) => dateKey(new Date(h.completedAt)) === today))
+  const next = PROGRAM.find((d) => d.id === (current?.dayId ?? nextWorkout(state.history)))!
   const last = lastInRotation(state.history)
   const month = new Date(now.getFullYear(), now.getMonth() + offset, 1)
   const boxing = new Set(state.boxing)
@@ -40,10 +42,10 @@ export default function Home({ state, onOpen, onBoxing, onView }: Props) {
       <p className="text-right text-sm text-muted tabular-nums">{short(now)} · {now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</p>
 
       <section className="space-y-2 rounded-3xl bg-ember p-5 text-bg">
-        <p className="font-semibold">Next workout</p>
+        <p className="font-semibold">{current ? "Today's workout" : 'Next workout'}</p>
         <h2 className="font-display text-5xl leading-none">{next.name}</h2>
-        <p>{last ? `Last: ${last.dayName}, ${short(new Date(last.completedAt))}` : summary(next)}</p>
-        <button onClick={() => onOpen(next.id)} className="font-display min-h-14 w-full rounded-2xl bg-bg text-2xl text-fg">Start workout</button>
+        <p>{current ? 'Saved as you go' : last ? `Last: ${last.dayName}, ${short(new Date(last.completedAt))}` : summary(next)}</p>
+        <button onClick={() => onOpen(next.id)} className="font-display min-h-14 w-full rounded-2xl bg-bg text-2xl text-fg">{current ? 'Continue workout' : 'Start workout'}</button>
       </section>
 
       <div className="flex gap-2">
