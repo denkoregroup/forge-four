@@ -30,6 +30,8 @@ export default function ExerciseCard({ exercise, kind, log, ghost, suggestion, o
   // null means automatic: folded once every set is done. Tapping the title overrides that until it changes.
   const [folded, setFolded] = useState<boolean | null>(null)
   useEffect(() => setFolded(null), [allDone])
+  // Either/or exercises need the pick first, or their numbers can't be charted or suggested.
+  const needsPick = !!exercise.options && !log.choice
   const doneCount = log.sets.filter((s) => s.done).length
   const setAt = (i: number, patch: Partial<SetLog>) =>
     onChange({ ...log, sets: log.sets.map((s, j) => (j === i ? { ...s, ...patch } : s)) })
@@ -47,7 +49,7 @@ export default function ExerciseCard({ exercise, kind, log, ghost, suggestion, o
   }
   const badge = kind === 'skill' ? 'bg-ember/20 text-ember' : kind === 'conditioning' ? 'bg-ember/20 text-ember' : ''
 
-  if (isCollapsed(folded, allDone, !!open)) {
+  if (isCollapsed(folded, allDone && !needsPick, !!open)) {
     return (
       <article>
         <button aria-label={`Expand ${exercise.name}`} onClick={() => setFolded(false)}
@@ -83,12 +85,14 @@ export default function ExerciseCard({ exercise, kind, log, ghost, suggestion, o
           {exercise.options.map((o) => {
             const chosen = log.choice === o
             return (
-              <button key={o} aria-pressed={chosen} onClick={() => onChange({ ...log, choice: chosen ? undefined : o })}
+              <button key={o} aria-pressed={chosen} onClick={() => onChange({ ...log, choice: o })}
                 className={`min-h-11 rounded-xl border px-3 text-sm font-semibold active:scale-95 ${chosen ? 'border-ember bg-ember text-bg' : 'border-line bg-bg text-fg/80'}`}>{o}</button>
             )
           })}
         </div>
       )}
+      {needsPick && <p className="mb-2 text-sm text-ember">Pick one to log sets.</p>}
+      <fieldset disabled={needsPick} className={needsPick ? 'opacity-40' : ''}>
       <div className={`grid ${cols} items-center gap-2`}>
         <span className="text-[11px] text-muted">Set</span>
         {showWeight && <span className="text-center text-[11px] text-muted">{exercise.bodyweight ? 'Added (lbs)' : 'Weight (lbs)'}</span>}
@@ -117,6 +121,7 @@ export default function ExerciseCard({ exercise, kind, log, ghost, suggestion, o
           </div>
         ))}
       </div>
+      </fieldset>
       <div className="mt-2 flex gap-2">
         <button className={small} onClick={() => onChange({ ...log, sets: [...log.sets, emptySet()] })}><Plus size={16} />Set</button>
         <button className={small} disabled={log.sets.length <= 1} onClick={() => onChange({ ...log, sets: log.sets.slice(0, -1) })}><Minus size={16} />Set</button>

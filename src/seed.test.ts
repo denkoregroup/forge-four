@@ -16,6 +16,14 @@ describe('withSeed', () => {
     for (const e of SEED_HISTORY.flatMap((h) => h.exercises)) expect(ids).toContain(e.id)
   })
 
+  it('has a pick on every either/or exercise', () => {
+    const all = PROGRAM.flatMap((d) => d.blocks.flatMap((b) => b.exercises))
+    for (const e of SEED_HISTORY.flatMap((h) => h.exercises)) {
+      const options = all.find((x) => x.id === e.id)?.options
+      if (options) expect(options).toContain(e.choice)
+    }
+  })
+
   it('leaves saved data alone, including after sessions are deleted', () => {
     const deleted = { ...withSeed(emptyState()), history: [] }
     expect(withSeed(deleted)).toBe(deleted)
