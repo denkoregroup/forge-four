@@ -62,6 +62,10 @@ export function rollOver(state: AppState, now: Date): AppState {
   return { ...state, logs }
 }
 
+// Sessions saved by the first version have no exercise ids, only names.
+const idOf = (e: SessionHistory['exercises'][number]) =>
+  e.id ?? PROGRAM.flatMap((d) => d.blocks.flatMap((b) => b.exercises)).find((x) => x.name === e.name)?.id
+
 /** Saves a correction. If it is that workout's latest session, targets follow it. */
 export function editSession(state: AppState, edited: SessionHistory): AppState {
   const history = state.history.map((h) => (h.id === edited.id ? edited : h))
@@ -70,7 +74,7 @@ export function editSession(state: AppState, edited: SessionHistory): AppState {
   const baseline = { ...state.baseline }
   const date = new Date(edited.completedAt).toDateString()
   for (const e of edited.exercises) {
-    const id = e.id ?? PROGRAM.flatMap((d) => d.blocks.flatMap((b) => b.exercises)).find((x) => x.name === e.name)?.id
+    const id = idOf(e)
     if (!id) continue
     baseline[id] = asTargets(e.sets)
     if (logs[id]?.doneOn === date) logs[id] = { ...logs[id], note: e.note, sets: e.sets, choice: e.choice }
@@ -78,8 +82,21 @@ export function editSession(state: AppState, edited: SessionHistory): AppState {
   return { ...state, history, logs, baseline }
 }
 
-export const deleteSession = (state: AppState, id: string): AppState =>
-  ({ ...state, history: state.history.filter((h) => h.id !== id) })
+/** Removes a session and rebuilds its exercises' targets from the sessions that are left. */
+export function deleteSession(state: AppState, id: string): AppState {
+  const history = state.history.filter((h) => h.id !== id)
+  const oldestFirst = [...history].sort((a, b) => Date.parse(a.completedAt) - Date.parse(b.completedAt))
+  const baseline = { ...state.baseline }
+  for (const removed of state.history.find((h) => h.id === id)?.exercises ?? []) {
+    const exId = idOf(removed)
+    if (!exId) continue
+    // An empty list, not a missing key: data with no keys at all looks new and gets the first workouts again.
+    baseline[exId] = oldestFirst
+      .flatMap((h) => h.exercises.filter((e) => idOf(e) === exId))
+      .reduce<SetLog[]>((old, e) => asTargets(e.sets, old), [])
+  }
+  return { ...state, history, baseline }
+}
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const isSets = (v: unknown) =>
