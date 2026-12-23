@@ -5,7 +5,9 @@ import ExerciseCard from './ExerciseCard'
 import History from './History'
 import Home from './Home'
 import Progress from './Progress'
+import Summary from './Summary'
 import TimerBar from './TimerBar'
+import { summarize } from './summary'
 import { toggleBoxing } from './calendar'
 import { logExercise, logFor, removeToday, rollOver, saveToday, sessionToday, startedToday } from './logic'
 import { PROGRAM, PROGRAM_PROFILE } from './program'
@@ -24,6 +26,7 @@ export default function App() {
   /** the exercise as it was before the change being asked about */
   const [undo, setUndo] = useState<Undo | null>(null)
   const [removing, setRemoving] = useState(false)
+  const [finished, setFinished] = useState(false)
   // Questions wait until the person has finished typing.
   const [typing, setTyping] = useState(false)
   const day = PROGRAM.find((d) => d.id === dayId)!
@@ -51,6 +54,9 @@ export default function App() {
     if (lastUnchecked) setRemoving(true)
     else if (log.sets.some((s) => s.done)) setRemoving(false)
     update((s) => logExercise(rollOver(s, at), day, id, log, at))
+    // Checking the last open set ends the workout.
+    const after = day.blocks.flatMap((b) => b.exercises).flatMap((ex) => (ex.id === id ? log : logFor(state, ex)).sets)
+    if (doneCount < sets.length && after.every((s) => s.done)) setFinished(true)
   }
 
   const cancel = () => {
@@ -99,7 +105,7 @@ export default function App() {
       {error && <p role="alert" className="my-2 rounded-xl border border-ember p-3 text-ember">{error}</p>}
 
       {view === 'home' ? (
-        <Home state={state} onOpen={(id) => { setDayId(id); setUndo(null); setRemoving(false); setView('workout'); window.scrollTo(0, 0) }}
+        <Home state={state} onOpen={(id) => { setDayId(id); setUndo(null); setRemoving(false); setFinished(false); setView('workout'); window.scrollTo(0, 0) }}
           onBoxing={(key) => update((s) => toggleBoxing(s, key))} onView={(v) => { setView(v); window.scrollTo(0, 0) }} />
       ) : view === 'history' ? (
         <History state={state} update={update} />
@@ -120,6 +126,7 @@ export default function App() {
             </section>
           ))}
           <p className="py-2 text-center text-sm text-muted">{today ? 'Saved as you go.' : 'Your first checked set starts the workout.'}</p>
+          {today && <button className="mx-auto block min-h-11 px-3 text-sm text-fg/80 underline" onClick={() => setFinished(true)}>Finish workout</button>}
         </main>
       )}
 
@@ -130,6 +137,10 @@ export default function App() {
       {askRemove && (
         <Confirm title={`Remove today's ${day.name} workout?`} yes="Remove" onNo={cancel}
           onYes={() => { setRemoving(false); setUndo(null); update((s) => removeToday(s, day.id, new Date())) }} />
+      )}
+      {view === 'workout' && finished && !typing && !askRemove && today && (
+        <Summary dayName={day.name} done={doneCount} total={sets.length} {...summarize(day, today, state.history)}
+          onClose={() => setFinished(false)} onDone={() => { setFinished(false); setView('home'); window.scrollTo(0, 0) }} />
       )}
       <TimerBar hideIdle={view === 'home'} />
     </div>
