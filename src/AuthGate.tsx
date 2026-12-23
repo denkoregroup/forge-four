@@ -1,3 +1,4 @@
+import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { linkProblem } from './auth'
 import SignIn from './SignIn'
@@ -35,10 +36,14 @@ export default function AuthGate({ children }: { children: ReactNode }) {
       setStatus({ kind: 'in', email: email ?? '' })
     }
 
-    void db.auth.getSession().then(({ data }) => check(data.session?.user.id, data.session?.user.email))
+    void db.auth.getSession().then(({ data, error }) => {
+      // An expired session that cannot be refreshed offline is still saved: let the person keep logging.
+      if (error && isAuthRetryableFetchError(error)) return alive && setStatus({ kind: 'in', email: '' })
+      return check(data.session?.user.id, data.session?.user.email)
+    })
     const { data: sub } = db.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_OUT') setStatus((s) => (s.kind === 'out' && s.notice ? s : { kind: 'out' }))
-      else if (event === 'SIGNED_IN') void check(session?.user.id, session?.user.email)
+      else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') void check(session?.user.id, session?.user.email)
     })
     return () => {
       alive = false
