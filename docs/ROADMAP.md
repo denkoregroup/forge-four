@@ -39,3 +39,4 @@ Items 10 and 12 to 16 belong to [Epic: Customize your program (#34)](https://git
 
 ## Backlog
 - Coach chat inside the app ([#15](https://github.com/denkoregroup/forge-four/issues/15)), optional since plans can be made in a Claude session
+- Send workouts to Apple Health ([#60](https://github.com/denkoregroup/forge-four/issues/60)), on hold until the owner says to start

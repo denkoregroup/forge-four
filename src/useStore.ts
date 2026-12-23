@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { emptyState, rollOver } from './logic'
+import { withSeed } from './seed'
 import { localStorageAdapter as storage } from './storage'
 import type { AppState } from './types'
 
@@ -10,7 +11,7 @@ export function useStore() {
   useEffect(() => {
     // On a failed load, state stays null so nothing overwrites the stored data.
     storage.load().then(
-      (s) => setState(rollOver(s ?? emptyState(), new Date())),
+      (s) => setState(rollOver(withSeed(s ?? emptyState()), new Date())),
       () => setError('Saved data could not be read. Nothing was overwritten.'),
     )
   }, [])

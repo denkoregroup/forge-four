@@ -50,18 +50,18 @@ export default function History({ state, update }: { state: AppState; update: (f
       </div>
       <button className={`${btn} w-full`} onClick={() => void copyJson()}><Copy size={18} />Copy backup</button>
       {pending && (
-        <button className={`${btn} w-full border-pink text-pink`} onClick={() => { update(() => rollOver(pending, new Date())); setPending(null); setMessage('Backup restored.') }}>
+        <button className={`${btn} w-full border-ember text-ember`} onClick={() => { update(() => rollOver(pending, new Date())); setPending(null); setMessage('Backup restored.') }}>
           Replace current data with backup ({pending.history.length} sessions)
         </button>
       )}
-      {message && <p role="status" className="text-sm text-cyan">{message}</p>}
+      {message && <p role="status" className="text-sm text-ember">{message}</p>}
       {account && (
-        <div className="flex items-center justify-between gap-2 text-sm text-slate-400">
+        <div className="flex items-center justify-between gap-2 text-sm text-muted">
           <span className="truncate">Signed in as {account.email}</span>
           <button className="min-h-11 shrink-0 rounded-xl border border-line px-3" onClick={account.signOut}>Sign out</button>
         </div>
       )}
-      {state.history.length === 0 && <p className="py-8 text-center text-slate-500">No completed sessions yet.</p>}
+      {state.history.length === 0 && <p className="py-8 text-center text-muted">No workouts yet.</p>}
       {state.history.map((s) => (
         <SessionCard key={s.id} session={s}
           onSave={(edited) => update((st) => editSession(st, edited))}

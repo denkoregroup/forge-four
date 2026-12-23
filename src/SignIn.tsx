@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { cleanEmail, isEmail } from './auth'
 import { supabase } from './supabase'
 
-const field = 'min-h-12 w-full rounded-xl border border-line bg-card px-3 text-lg outline-none focus:border-cyan'
+const field = 'min-h-12 w-full rounded-xl border border-line bg-card px-3 text-lg outline-none focus:border-ember'
 
 /** Sign in with a link sent to your email. Only invited accounts can get one. */
 export default function SignIn({ notice }: { notice?: string }) {
@@ -30,18 +30,18 @@ export default function SignIn({ notice }: { notice?: string }) {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-4 px-4">
-      <h1 className="text-3xl font-black tracking-tight">Forge <span className="text-cyan">Four</span></h1>
-      <p className="text-slate-400">Sign in with the email you were invited with.</p>
+      <h1 className="font-display text-3xl uppercase">Forge <span className="text-ember">Four</span></h1>
+      <p className="text-muted">Sign in with the email you were invited with.</p>
       <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void send() }}>
-        <label className="block text-sm text-slate-400">Email
+        <label className="block text-sm text-muted">Email
           <input className={`${field} mt-1`} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" value={email}
             onChange={(e) => { setEmail(e.target.value); setSent(false) }} />
         </label>
-        <button className="min-h-12 w-full rounded-xl bg-cyan font-black text-bg disabled:opacity-50" disabled={busy} type="submit">
+        <button className="min-h-12 w-full rounded-xl bg-ember font-black text-bg disabled:opacity-50" disabled={busy} type="submit">
           {busy ? 'One moment…' : sent ? 'Send a new link' : 'Send sign-in link'}
         </button>
       </form>
-      {message && <p role="status" className="text-sm text-cyan">{message}</p>}
+      {message && <p role="status" className="text-sm text-ember">{message}</p>}
     </main>
   )
 }

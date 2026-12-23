@@ -46,8 +46,8 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  if (!supabase && import.meta.env.PROD) return <p role="alert" className="p-6 text-pink">Sign-in is not set up for this site. Tell the owner.</p>
-  if (status.kind === 'loading') return <p className="p-6 text-slate-400">Loading…</p>
+  if (!supabase && import.meta.env.PROD) return <p role="alert" className="p-6 text-ember">Sign-in is not set up for this site. Tell the owner.</p>
+  if (status.kind === 'loading') return <p className="p-6 text-muted">Loading…</p>
   if (status.kind === 'out') return <SignIn notice={status.notice ?? problem ?? undefined} />
   const account = supabase ? { email: status.email, signOut: () => void supabase!.auth.signOut() } : null
   return <AccountContext.Provider value={account}>{children}</AccountContext.Provider>
