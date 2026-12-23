@@ -1,3 +1,4 @@
+import HowTo from './HowTo'
 import { useEffect, useState } from 'react'
 import { Check, ChevronDown, ChevronUp, Minus, Plus, StickyNote } from 'lucide-react'
 import Picker from './Picker'
@@ -80,6 +81,7 @@ export default function ExerciseCard({ exercise, kind, log, ghost, suggestion, o
           <span className="text-muted">{suggestion.reason}</span>
         </button>
       )}
+      <HowTo exercise={exercise} choice={log.choice} />
       {exercise.options && (
         <div role="group" aria-label={`${exercise.name} option`} className="mb-2 flex flex-wrap gap-2">
           {exercise.options.map((o) => {

@@ -12,12 +12,18 @@ const cooldown = (day: string, target: string): WorkoutBlock => ({
   exercises: [ex(`${day}-cooldown`, 'Cool-Down · about 5 min', 1, target, false)],
 })
 
+const warmup = (day: string, target: string): WorkoutBlock => ({
+  title: 'Warm-Up', kind: 'strength',
+  exercises: [ex(`${day}-warmup`, 'Warm-Up · about 5 min', 1, target, false)],
+})
+
 const bw = (...args: Parameters<typeof ex>): Exercise => ({ ...ex(...args), bodyweight: true })
 
 const DAYS: WorkoutDay[] = [
   {
     id: 'd1', weekday: 2, label: 'Tue', name: 'Upper Push',
     blocks: [
+      warmup('d1', 'Easy walk or bike 3 min · arm circles, wall slides, scapular push-ups (10 reps each)'),
       { title: 'Skill', kind: 'skill', exercises: [
         bw('d1-pike', 'Pike Push-Ups / Wall Handstand Holds', 4, '4 × 6–10 reps or 20–30s'),
         bw('d1-dips', 'Dips', 4, '4 × 8–12'),
@@ -33,6 +39,7 @@ const DAYS: WorkoutDay[] = [
   {
     id: 'd2', weekday: 4, label: 'Thu', name: 'Upper Pull & Muscle-Up',
     blocks: [
+      warmup('d2', 'Easy walk or bike 3 min · band pull-aparts, scapular pull-ups, cat-cow (10 reps each)'),
       { title: 'Skill', kind: 'skill', exercises: [
         bw('d2-c2b', 'Chest-to-Bar Pull-Ups / Banded Muscle-Up Transitions', 4, '4 × 4–6'),
         bw('d2-hang', 'False-Grip Dead Hangs / Scapular Pulls', 3, '3 × 20–30s'),
@@ -49,6 +56,7 @@ const DAYS: WorkoutDay[] = [
   {
     id: 'd3', weekday: 6, label: 'Sat', name: 'Lower + Speed',
     blocks: [
+      warmup('d3', 'Easy walk or bike 3 min · leg swings, bodyweight squats, walking lunges with a twist (10 reps each)'),
       { title: 'Strength', kind: 'strength', exercises: [
         ex('d3-squat', 'Hack / Smith / Goblet Squat', 4, '4 × 6–8'),
         ex('d3-rdl', 'Romanian Deadlift', 3, '3 × 8–10'),
@@ -64,6 +72,7 @@ const DAYS: WorkoutDay[] = [
   {
     id: 'd4', weekday: 0, label: 'Sun', name: 'Full Body + Boxing',
     blocks: [
+      warmup('d4', 'Easy walk or bike 3 min · arm circles, leg swings, cat-cow, bodyweight squats (10 reps each)'),
       { title: 'Combat Conditioning', kind: 'conditioning', exercises: [
         ex('d4-box', 'Boxing / Heavy Bag / Shadowboxing', 5, '5 rounds × 3 min / 1 min rest', false),
       ] },
